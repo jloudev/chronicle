@@ -58,15 +58,51 @@ F.classLevel = {
 }
 
 F.classDeath = {
-    WARRIOR = { "In fairness, I had charged in first. I always charge in first." },
-    MAGE = { "I had meant to cast Frost Nova. I cast nothing at all, and with great conviction." },
-    ROGUE = { "Vanish, it transpires, doth not make one invisible to death." },
-    HUNTER = { "My pet looked on, wounded more in pride than in body." },
-    PRIEST = { "I healed every soul in the land save, somehow, mine own." },
-    PALADIN = { "I had my divine shield ready. I simply forgot to raise it." },
-    WARLOCK = { "My demon sniggered. I heard it plainly." },
-    DRUID = { "I was a bear, then a cat, then a corpse." },
-    SHAMAN = { "The spirits had counseled against it. I did not listen to the spirits." },
+    WARRIOR = {
+        "In fairness, I had charged in first. I always charge in first.",
+        "My rage bar was full. So, alas, was the graveyard.",
+        "I shouted my battle cry. It proved to be my last cry, for a while.",
+    },
+    MAGE = {
+        "I had meant to cast Frost Nova. I cast nothing at all, and with great conviction.",
+        "Mine armor is cloth. I was reminded of this most sharply.",
+        "I blinked, as mages do. Straight into more of them.",
+    },
+    ROGUE = {
+        "Vanish, it transpires, doth not make one invisible to death.",
+        "I was attacked from behind, which I found deeply unsporting. That is my trick.",
+        "I had my daggers poisoned and ready. I had not, however, my wits.",
+    },
+    HUNTER = {
+        "My pet looked on, wounded more in pride than in body.",
+        "I feigned death. This time I was not feigning.",
+        "I ran out of arrows at the worst moment, which is the only moment one runs out of arrows.",
+    },
+    PRIEST = {
+        "I healed every soul in the land save, somehow, mine own.",
+        "My last thought was that someone ought to heal me. Then I remembered who the healer was.",
+        "My shield broke, my mana ran dry, and my dignity went with them.",
+    },
+    PALADIN = {
+        "I had my divine shield ready. I simply forgot to raise it.",
+        "The Light was with me. It merely declined to intervene.",
+        "I meant to heal myself and instead blessed the beast that slew me.",
+    },
+    WARLOCK = {
+        "My demon sniggered. I heard it plainly.",
+        "I traded my health for mana one time too many.",
+        "My voidwalker was taking the blows quite nicely, until it was not.",
+    },
+    DRUID = {
+        "I was a bear, then a cat, then a corpse.",
+        "I tried every shape I know. None of them was \"alive.\"",
+        "I went to heal myself, and found I was still a cat.",
+    },
+    SHAMAN = {
+        "The spirits had counseled against it. I did not listen to the spirits.",
+        "My totems stood proudly on, guarding my corpse with great devotion.",
+        "I waited for my reincarnation. It was not ready. Of course it was not ready.",
+    },
 }
 
 ---------------------------------------------------------------------------
@@ -74,22 +110,73 @@ F.classDeath = {
 ---------------------------------------------------------------------------
 
 F.raceDeath = {
-    Scourge = { "Being already dead once, I found the experience less novel than most." },
-    Gnome = { "Being but three feet tall, I had at least the shortest distance to fall." },
-    Dwarf = { "My beard, thank the Titans, came through unharmed." },
-    Tauren = { "The bigger they are, as the saying goes. I am very big." },
-    NightElf = { "Ten thousand years of life, and this is how I spend them." },
-    Orc = { "An orc doth not weep. An orc doth, however, sulk." },
-    Troll = { "I shall regenerate from this, given time and a strong drink." },
-    Human = { "Stormwind shall hear none of this." },
+    Scourge = {
+        "Being already dead once, I found the experience less novel than most.",
+        "I lost an arm in the struggle. I found it afterward; it was not mine.",
+    },
+    Gnome = {
+        "Being but three feet tall, I had at least the shortest distance to fall.",
+        "I had a device for exactly this situation. It exploded.",
+    },
+    Dwarf = {
+        "My beard, thank the Titans, came through unharmed.",
+        "I blame the ale. I usually blame the ale. The ale is usually guilty.",
+    },
+    Tauren = {
+        "The bigger they are, as the saying goes. I am very big.",
+        "I fell like a great tree, and with a great deal more noise.",
+    },
+    NightElf = {
+        "Ten thousand years of life, and this is how I spend them.",
+        "I shadowmelded too late, and too visibly.",
+    },
+    Orc = {
+        "An orc doth not weep. An orc doth, however, sulk.",
+        "For the Horde, I said. The Horde did not come.",
+    },
+    Troll = {
+        "I shall regenerate from this, given time and a strong drink.",
+        "Stay away from the voodoo, they tell me. It was not the voodoo.",
+    },
+    Human = {
+        "Stormwind shall hear none of this.",
+        "I am a hero of the Alliance, and I died like a farmer's goose.",
+    },
 }
 
 F.raceZone = {
-    Gnome = { "Nobody here, I noted, had built anything with sufficient cogs." },
-    Dwarf = { "I judged the local ale before I judged anything else." },
-    NightElf = { "The trees here were very young. Practically saplings. Mere centuries." },
-    Scourge = { "The locals regarded me with that look the living reserve for us." },
-    Tauren = { "I ducked under the first doorway. Then the second." },
+    Gnome = {
+        "Nobody here, I noted, had built anything with sufficient cogs.",
+        "I could see at least four things here that would be improved by a small explosion.",
+    },
+    Dwarf = {
+        "I judged the local ale before I judged anything else.",
+        "The stonework here was shoddy. I said so, at length, to a wall.",
+    },
+    NightElf = {
+        "The trees here were very young. Practically saplings. Mere centuries.",
+        "I missed the moonlight of home, and the absence of goblins.",
+    },
+    Scourge = {
+        "The locals regarded me with that look the living reserve for us.",
+        "Lovely place. Far too alive for my taste.",
+    },
+    Tauren = {
+        "I ducked under the first doorway. Then the second.",
+        "The Earth Mother is here too, I felt it. She seemed a little surprised to see me.",
+    },
+    Orc = {
+        "I looked about for something to conquer and, finding nothing, ate lunch.",
+        "The land seemed peaceful. I resolved to keep an eye on it.",
+    },
+    Troll = {
+        "I took a long look at the place and decided it be needing more voodoo.",
+        "I stood tall, which for a troll is very tall indeed, and surveyed my new domain.",
+    },
+    Human = {
+        "I wondered at once who owned it, and whether they paid their taxes to Stormwind.",
+        "I made a note to complain to the king about the roads.",
+    },
 }
 
 ---------------------------------------------------------------------------
@@ -102,6 +189,164 @@ F.levelMoments = {
     [30] = "Thirty levels. I have begun to give advice to those of lower level, unasked.",
     [40] = "The fortieth level: at last I might learn to ride, if only I had the gold. I had not the gold.",
     [50] = "Fifty levels. The end of the road is in sight, and so, regrettably, is Un'Goro Crater.",
+}
+
+-- Levels that mean something to one class in particular (new stances,
+-- forms, demons, steeds). Used instead of the general moment above.
+F.classLevelMoments = {
+    WARRIOR = {
+        [10] = "The trainer taught me to stand defensively. I had been doing it accidentally for weeks.",
+        [30] = "I learned the berserker's stance, which is the same as my usual stance, but angrier.",
+    },
+    HUNTER = {
+        [10] = "At last I tamed a beast of mine own! It bit me at once, which I took for affection.",
+        [40] = "I put on mail at last, and clanked about the place most proudly.",
+    },
+    WARLOCK = {
+        [10] = "I summoned my first voidwalker. It said nothing, which I appreciated.",
+        [20] = "A succubus answered my call. My reputation in the inn did not survive it.",
+        [30] = "I bound a felhunter to my will. It sniffed at my spells as if they had gone off.",
+        [40] = "My felsteed arrived in a gout of flame. I saved a fortune on stabling.",
+    },
+    PALADIN = {
+        [12] = "I learned to raise the fallen. I suspect I shall mostly be raising myself.",
+        [40] = "A warhorse of mine own! The Light provideth, and I hardly had to pay.",
+    },
+    DRUID = {
+        [10] = "I learned the form of the bear. I have not stopped growling since.",
+        [16] = "I learned to become a sea lion. I swam in circles for an hour, purely for science.",
+        [20] = "I learned the form of the cat. I knocked three things off a table straightaway.",
+        [30] = "I learned the travel form, and outran everyone on the road who had paid for a horse.",
+    },
+    MAGE = {
+        [20] = "I learned to teleport home. I have no intention of ever walking anywhere again.",
+    },
+    ROGUE = {
+        [20] = "I learned the art of poisons. Supper at my table is now strictly at your own risk.",
+    },
+    SHAMAN = {
+        [10] = "The spirits of fire granted me a totem. I named it, and they told me not to.",
+        [20] = "I learned the ghost wolf's form. I howled at nothing in particular.",
+        [30] = "The spirits of air answered me at last. They were very breezy about it.",
+        [40] = "I put on mail at last, and rattled with every step.",
+    },
+    PRIEST = {
+        [10] = "I learned the first of my people's own prayers, and felt very special indeed.",
+    },
+}
+
+---------------------------------------------------------------------------
+-- Places: a remark for the first visit to some of the famous lands.
+-- Keyed by the zone's English name; other clients simply skip these.
+---------------------------------------------------------------------------
+
+F.zoneRemarks = {
+    ["Elwynn Forest"] = { "A gentle land of farms and kobolds. The kobolds were less gentle." },
+    ["Westfall"] = { "The fields were full of scarecrows that walked, which seemed wrong to me." },
+    ["Redridge Mountains"] = { "Gnolls everywhere, and a lake I was told not to swim in. I swam in it." },
+    ["Duskwood"] = { "It was always night here. I resolved to keep my candle lit and my wits about me.", "I heard howling in the woods, and pretended it was the wind." },
+    ["Stranglethorn Vale"] = { "Jungle, tigers, raptors and pirates, and every one of them in a foul mood.", "I had been warned about this place. The warnings were insufficient." },
+    ["The Barrens"] = { "The Barrens went on, and on, and then on a little further.", "Somebody nearby was asking where Mankrik's wife was. I did not know. Nobody knew." },
+    ["Durotar"] = { "Red earth, hot sun, and scorpids under every rock. Home, of a sort." },
+    ["Mulgore"] = { "Rolling green plains and a great many plainstriders. Peaceful, by the standards of Azeroth." },
+    ["Teldrassil"] = { "A whole world growing on one tree. I tried not to think about falling off." },
+    ["Darkshore"] = { "Darkshore was dark, and also a shore. The name was very honest." },
+    ["Dun Morogh"] = { "Snow up to my knees. Some folk had snow up to their beards." },
+    ["Loch Modan"] = { "A great dam, a fine lake, and dwarves who would talk of nothing else." },
+    ["Wetlands"] = { "It was wet. Whoever names these lands doth not waste words." },
+    ["Tirisfal Glades"] = { "Gloomy, grey, and smelling of rot. The Forsaken seemed to like it." },
+    ["Silverpine Forest"] = { "A forest of worgen and wet fur. I kept to the road." },
+    ["Hillsbrad Foothills"] = { "Pleasant hills, if one ignored the endless fighting over them." },
+    ["Ashenvale"] = { "A deep and ancient wood. I felt watched by every tree, and some of them were." },
+    ["Thousand Needles"] = { "I did not count the needles. Someone ought to." },
+    ["Desolace"] = { "Desolace was desolate. I had hoped the name was a jest. It was not." },
+    ["Dustwallow Marsh"] = { "Mud, mosquitoes, and a dragon somewhere in the south. I did not go south." },
+    ["Tanaris"] = { "Sand in my boots, my packs and my teeth. The goblins sold me water at a scandalous price." },
+    ["Feralas"] = { "Ancient ruins, giant trees and yetis. I did not expect yetis." },
+    ["Un'Goro Crater"] = { "Dinosaurs. Actual dinosaurs. Large ones. Hungry ones." },
+    ["Silithus"] = { "Bugs. A whole land of bugs. I checked my bedroll twice that night." },
+    ["Winterspring"] = { "Snow, and furbolgs, and a great many frostsabers looking at me as if I were supper." },
+    ["Felwood"] = { "The trees were sick and so, very quickly, was I." },
+    ["Azshara"] = { "Beautiful ruins by the sea. Everyone who lived here met a bad end, which seemed a poor sign." },
+    ["Badlands"] = { "The Badlands earned their name. I saw nothing good, and then a dragon." },
+    ["Searing Gorge"] = { "Hot enough to cook an egg on my helm. I tried. It worked." },
+    ["Burning Steppes"] = { "Everything was on fire, including some things I am not sure should burn." },
+    ["Blasted Lands"] = { "A great dark portal and nothing but ash. Nobody comes here for the scenery." },
+    ["Swamp of Sorrows"] = { "Every swamp is sorrowful, I think. This one simply admitted it." },
+    ["Arathi Highlands"] = { "Raptors, ogres, and a farm that everyone seemed to be fighting over." },
+    ["Alterac Mountains"] = { "Cold mountains full of ogres and old grudges." },
+    ["The Hinterlands"] = { "Wildhammer dwarves on gryphons, and trolls who wished they were not there." },
+    ["Western Plaguelands"] = { "The plague had touched everything here. I held my breath and hurried." },
+    ["Eastern Plaguelands"] = { "Worse than the west, and the west was very bad." },
+    ["Deadwind Pass"] = { "A lonely pass with a dark tower in it. I did not go in. Not yet." },
+    ["Moonglade"] = { "A peaceful glade where nobody may fight. I felt strangely rested." },
+}
+
+---------------------------------------------------------------------------
+-- Famous foes: a remark the first time one of them kills me. `match` is
+-- found anywhere in the killer's name, ignoring case.
+---------------------------------------------------------------------------
+
+F.knownFoes = {
+    { match = "hogger", lines = { "Hogger! Every hero of Elwynn hath a tale of Hogger. Now I have mine." } },
+    { match = "mor'ladim", lines = { "Mor'Ladim walked the woods of Duskwood, and I walked straight into him." } },
+    { match = "stitches", lines = { "Stitches came lurching up the road, and the road was not wide enough for us both." } },
+    { match = "murloc", lines = { "A murloc. One cannot fight just one murloc. They come in dozens, gurgling.", "The murloc gurgled in triumph. I shall hear that gurgle in my dreams." } },
+    { match = "kobold", lines = { "Slain by a kobold, a creature that wears a candle on its head. I shall never live it down." } },
+    { match = "defias", lines = { "The Defias Brotherhood claimed another victim, and also my coin." } },
+    { match = "gnoll", lines = { "Gnolls are not clever, but there were a great many of them." } },
+    { match = "raptor", lines = { "The raptor was fast. I was not." } },
+    { match = "harpy", lines = { "The harpy shrieked, swooped and won. Mostly she shrieked." } },
+    { match = "ogre", lines = { "The ogre hit me once. Once was sufficient." } },
+    { match = "spider", lines = { "A spider. Why must it always be spiders?" } },
+    { match = "bear", lines = { "Bears are not to be trifled with. I trifled with one." } },
+    { match = "whelp", lines = { "Slain by a whelp. A baby dragon. I shall not dwell on this." } },
+    { match = "skeleton", lines = { "Beaten by a pile of bones, and not even a very large pile." } },
+}
+
+---------------------------------------------------------------------------
+-- Professions
+---------------------------------------------------------------------------
+
+-- Learning a profession (rank 1), then the ranks 75 / 150 / 225 / 300.
+F.profession = {
+    learned = {
+        "{When} I took up {skill}. A hero must have something to do between quests.",
+        "I learned the trade of {skill}. My trainer warned me it would take years. I said I had all evening.",
+        "I became an apprentice in {skill}, and began to look at everything as raw material.",
+    },
+    [75] = {
+        "My {skill} reached seventy-five. No longer an apprentice! I hurried to a trainer to be made a journeyman.",
+        "Seventy-five points of {skill}. I am a journeyman now, and insufferable about it.",
+    },
+    [150] = {
+        "One hundred and fifty in {skill}. The trainers began to call me an expert, though only to my face.",
+        "My {skill} reached one hundred and fifty. I have begun to give unasked advice on the subject.",
+    },
+    [225] = {
+        "Two hundred and twenty-five in {skill}! I am become an artisan, and must now find someone who can teach me more.",
+        "My {skill} reached two hundred and twenty-five. Folk now come to me with requests, and rarely with payment.",
+    },
+    [300] = {
+        "Three hundred in {skill}: there is no more to learn. I am a master of my craft, and I wish someone had told me sooner how much it would cost.",
+        "{skill}, mastered! Three hundred points. I stood a while admiring my handiwork and the hole in my purse.",
+    },
+}
+
+-- Profession asides, keyed by the English name.
+F.professionAside = {
+    Mining = { "I hit a great many rocks. Some of them hit back.", "Every copper vein in the land now calls to me. I cannot ignore them." },
+    Herbalism = { "I picked every flower in sight. The druids were not pleased.", "I now stop mid-battle to pick a weed. My companions despair." },
+    Skinning = { "I do not wish to speak of how I practice. The wolves would not approve." },
+    Blacksmithing = { "My arms ache, my ears ring, and I have made many, many copper bracers." },
+    Leatherworking = { "I made more armor kits than any adventurer could ever need. I sold them back to the vendor." },
+    Tailoring = { "I sewed so many linen bandages and shirts that I dream of linen." },
+    Engineering = { "I have lost my eyebrows twice. They grew back. Mostly." , "Something exploded. That is how one knows it is working." },
+    Alchemy = { "I drank a few of my failures. I could hear colors for an hour." },
+    Enchanting = { "I disenchanted a perfectly good pair of boots. It seemed right at the time." },
+    Fishing = { "I sat by the water for hours, catching mostly boots.", "The fish of Azeroth fear me now. Or else they pity me." },
+    Cooking = { "I have cooked everything from boar ribs to things I would rather not name." },
+    ["First Aid"] = { "I bandaged myself so often I have begun to look like a mummy." },
 }
 
 ---------------------------------------------------------------------------
@@ -172,18 +417,23 @@ F.epilogue = {
     death = {
         "And so ended a day upon which I died {times}. I regret nothing, save all of it.",
         "I closed my eyes that night, and was glad it was for sleep alone.",
+        "I have now seen the inside of more graveyards than most gravediggers.",
+        "Tomorrow I shall be more careful. I say this every night.",
     },
     level = {
         "I lay down that night {levels} level{levelsS} mightier, and no wiser.",
         "I went to bed taller in spirit, if not in stature.",
+        "My trainer will be pleased. My purse, less so.",
     },
     loot = {
         "I counted my treasures by candlelight. Then I counted them again.",
         "My packs were heavy and my heart was light.",
+        "I fell asleep clutching my best find, like a dragon with its hoard.",
     },
     zone = {
         "My boots were worn, and my map more so.",
         "I fell asleep with the shape of new lands still behind my eyes.",
+        "My flight master hath begun to greet me like an old friend.",
     },
     group = {
         "I went to my rest with new names in my book, and, I hope, none of them cross with me.",
@@ -194,6 +444,10 @@ F.epilogue = {
     achievement = {
         "I polished my new honors before bed. They did not need it.",
     },
+    craft = {
+        "I washed the soot from my hands and called it a day well spent.",
+        "No great deeds today, but a great many useful things. Someone must make the bandages.",
+    },
     diary = {
         "I had more to say than to do, it seemeth. So be it.",
     },
@@ -203,6 +457,7 @@ F.epilogue = {
     },
     quiet = {
         "Not every day need be a saga.",
+        "A quiet day. I suspect the world needed one, and so did I.",
     },
     lateNight = {
         "I put down my pen as the sky began to pale. Sleep, I am told, is a thing other people do.",
@@ -222,6 +477,7 @@ F.epithets = {
     { title = "the Acquisitive", test = function(s) return s.loot >= 8 and s.loot > s.zone and s.loot > s.group end },
     { title = "the Companionable", test = function(s) return s.group >= 6 and s.group > s.zone end },
     { title = "the Wanderer", test = function(s) return s.zone >= 8 end },
+    { title = "the Industrious", test = function(s) return s.profession >= 5 and s.profession > s.death end },
     { title = "the Scribbler", test = function(s) return s.diary >= 5 and s.diary > s.death end },
     { title = "the Unlucky", test = function(s) return s.death >= 5 end },
     { title = "the Hopeful", test = function() return true end },
@@ -350,6 +606,15 @@ F.money = {
     loss = {
         "I ended the day {money} the poorer. The repair bills alone were a scandal.",
         "Some {money} departed my purse this day, and I could not say where most of it went.",
+        "I shouted at the sky. The sky, wisely, did not answer back.",
+        "I read three more books about it, to be certain it had truly happened.",
+        "I toasted myself in a dark corner, with a drink I had not, strictly, paid for.",
+        "I marked the occasion by buying more arrows than any sane person needeth.",
+        "I gave thanks, then gave a lecture on the evils of standing in fire. Nobody listened.",
+        "I polished my hammer until I could see my own righteous face in it.",
+        "I celebrated with a small and tasteful curse upon a passing chicken.",
+        "I told a tree about it. The tree was supportive.",
+        "I asked the spirits what they thought. They said it was about time.",
     },
 }
 
