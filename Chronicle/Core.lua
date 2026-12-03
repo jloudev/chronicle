@@ -249,6 +249,7 @@ SlashCmdList["CHRONICLE"] = function(msg)
     if msg == "help" or msg == "?" then
         Chronicle.Print("/chronicle - open or close your storybook")
         Chronicle.Print("/chronicle latest - open the book at the current chapter")
+        Chronicle.Print("/chronicle export - copy the whole book out as plain text")
         Chronicle.Print("/diary <text> - write your own line in the current chapter")
         return
     end
@@ -258,6 +259,8 @@ SlashCmdList["CHRONICLE"] = function(msg)
     end
     if msg == "latest" or msg == "last" then
         ns.UI.Open(true)
+    elseif msg == "export" or msg == "copy" then
+        ns.UI.OpenExport()
     else
         ns.UI.Toggle()
     end
@@ -276,5 +279,5 @@ SlashCmdList["CHRONICLEDIARY"] = function(msg)
     end
     if #msg > 500 then msg = msg:sub(1, 500) end
     Chronicle.AddEntry("diary", { text = msg })
-    Chronicle.Print("Noted in today's chapter.")
+    Chronicle.Print("Thy words are set down in today's chapter.")
 end
