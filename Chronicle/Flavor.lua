@@ -23,46 +23,55 @@ F.classLevel = {
         "I celebrated by hitting something. Then I hit it again, to be sure.",
         "My rage, for once, was entirely joyful.",
         "I shouted at the sky. The sky, wisely, did not answer back.",
+        "I celebrated by challenging a nearby tree to a duel. I won, narrowly.",
     },
     MAGE = {
         "I conjured a celebratory loaf, and a little water to wash it down.",
         "I marked the day by turning a passing sheep into a slightly different sheep.",
         "I read three more books about it, to be certain it had truly happened.",
+        "I celebrated with a small fireball, which set fire to rather more than I intended.",
     },
     ROGUE = {
         "I celebrated quietly, in the shadows, as is our way. Also I picked a pocket.",
         "None saw me celebrate. That is rather the point.",
         "I toasted myself in a dark corner, with a drink I had not, strictly, paid for.",
+        "I bought myself a present. By bought, I mean took.",
     },
     HUNTER = {
         "My pet seemed prouder of it than I, and asked to be fed in honor of the occasion.",
         "I loosed one arrow skyward in triumph and lost it at once.",
         "I marked the occasion by buying more arrows than any sane person needeth.",
+        "My pet and I shared a celebratory steak. It had most of it.",
     },
     PRIEST = {
         "I offered a small prayer of thanks, and a larger one concerning my repair bill.",
         "I healed myself out of sheer habit, though nothing ailed me.",
         "I gave thanks, then gave a lecture on the evils of standing in fire. Nobody listened.",
+        "I meditated upon my growth, and then upon lunch.",
     },
     PALADIN = {
         "The Light, I am certain, was very proud. It shone on me rather smugly.",
         "I blessed everyone within reach. Some of them had not asked.",
         "I polished my hammer until I could see my own righteous face in it.",
+        "I gave a short speech about justice to no one in particular.",
     },
     WARLOCK = {
         "My imp demanded a share of the credit. I gave it none.",
         "Somewhere, a demon updated its ledger of my soul. The terms are unchanged.",
         "I celebrated with a small and tasteful curse upon a passing chicken.",
+        "My demons applauded, in their fashion, which is mostly hissing.",
     },
     DRUID = {
         "I celebrated in every shape I possess, one after another.",
         "I took the form of a bear to dance, as bears dance better.",
         "I told a tree about it. The tree was supportive.",
+        "I danced like a moonkin, which is to say badly and with great joy.",
     },
     SHAMAN = {
         "The elements rumbled their approval. Or else it was my stomach.",
         "I set down a totem in honor of the day and, as ever, forgot to pick it up.",
         "I asked the spirits what they thought. They said it was about time.",
+        "I thanked the earth, the fire, the water and the air, and then my own good self.",
     },
 }
 
@@ -367,15 +376,21 @@ F.nemesis = {
     [2] = {
         "{killer} again! We are become old acquaintances, {killer} and I.",
         "Slain once more by {killer}. I had hoped never to write that name twice.",
+        "{killer}, again. I am beginning to take this personally.",
+        "Slain a second time by {killer}. Twice is a coincidence; I refuse to let it become a pattern.",
     },
     [3] = {
         "{killer} slew me for the {nth} time. I begin to suspect a grudge.",
         "The {nth} time {killer} hath bested me. I have started to learn its habits; it hath clearly learned mine.",
+        "{killer} slew me for the {nth} time. I have begun to dream of {killer}, and they are not good dreams.",
+        "The {nth} time! {killer} must surely be keeping count. I certainly am.",
     },
     [5] = {
         "Slain by {killer}. Naturally. I have begun to set a place for {killer} at supper.",
         "{killer}, for the {nth} time. Our feud shall be sung of one day, though not kindly to me.",
         "{killer} and I met again, as we seemingly must. The outcome was as ever.",
+        "{killer}, for the {nth} time. At this point I am a regular customer.",
+        "Felled by {killer} once more. I would send a letter of complaint, if I knew where it lived. I know exactly where it lives.",
     },
 }
 
@@ -384,6 +399,9 @@ F.deathStreak = {
     "Scarcely had the spirit healer bid me farewell than I returned to her. ",
     "Twice within the hour! ",
     "I had barely found my corpse before I needed another. ",
+    "Back again so soon! ",
+    "I had scarcely shaken off the last death before this one. ",
+    "Two in a row. ",
 }
 
 -- Total deaths reached a round number.
@@ -428,48 +446,83 @@ F.epilogue = {
         "I closed my eyes that night, and was glad it was for sleep alone.",
         "I have now seen the inside of more graveyards than most gravediggers.",
         "Tomorrow I shall be more careful. I say this every night.",
+        "I lay awake counting my deaths, which was faster than counting sheep and less restful.",
     },
     level = {
         "I lay down that night {levels} level{levelsS} mightier, and no wiser.",
         "I went to bed taller in spirit, if not in stature.",
         "My trainer will be pleased. My purse, less so.",
+        "I fell asleep dreaming of what I might learn next. Mostly I dreamed of the cost.",
+        "I closed the day a little stronger than I began it. That is all one can ask.",
     },
     loot = {
         "I counted my treasures by candlelight. Then I counted them again.",
         "My packs were heavy and my heart was light.",
         "I fell asleep clutching my best find, like a dragon with its hoard.",
+        "I slept with my pack under my pillow, which was most uncomfortable and entirely necessary.",
+        "Tomorrow I shall sell half of it. Tonight, I am rich.",
     },
     zone = {
         "My boots were worn, and my map more so.",
         "I fell asleep with the shape of new lands still behind my eyes.",
         "My flight master hath begun to greet me like an old friend.",
+        "My feet are sore and my map is full of new ink.",
+        "I wondered, before sleep, what lay past the next hill. Probably more murlocs.",
     },
     group = {
         "I went to my rest with new names in my book, and, I hope, none of them cross with me.",
+        "Good company maketh a long road short. Today the road was very short.",
+        "I shall remember those I met today, or at least their names, or at least some of their names.",
+        "We parted friends. A rare and fine thing in Azeroth.",
+        "I went to bed feeling less alone in the world, and more watched by it.",
     },
     collect = {
         "I bade my new companion goodnight. It did not reply, but I felt it understood.",
+        "I fell asleep with my new companion beside me, which is to say on my face.",
+        "My stable groweth. My purse, accordingly, shrinketh.",
+        "I could not stop looking at my new companion. It could not stop looking at my food.",
+        "I am collecting friends now. Most of them have four legs.",
     },
     achievement = {
         "I polished my new honors before bed. They did not need it.",
+        "I went to bed with my honors on display, in case anyone visited.",
+        "A day worth remembering, and I have made very sure to remember it.",
+        "I shall mention today's honors at every opportunity, and several that are not.",
+        "Proud work. I slept like a hero.",
     },
     craft = {
         "I washed the soot from my hands and called it a day well spent.",
         "No great deeds today, but a great many useful things. Someone must make the bandages.",
+        "My hands smell of my trade. There are worse smells. I have smelled them.",
+        "Tomorrow, more work. Tonight, a little pride.",
+        "I counted what I had made and found it good, if lumpy.",
     },
     diary = {
         "I had more to say than to do, it seemeth. So be it.",
+        "I wrote more than I fought today. My quill is sharper than my sword.",
+        "Some days are for doing. Today was for thinking, and writing it down.",
+        "My thoughts are now on paper, and my head is lighter for it.",
+        "I closed this book with ink on my fingers and nothing on my conscience.",
     },
     mixed = {
         "A day of every sort of thing. I shall sleep well.",
         "And that was the day. Not a quiet one.",
+        "A full day, by any reckoning. I shall need a long sleep, and a longer breakfast.",
+        "Too much happened to remember it all. Good thing I wrote it down.",
+        "Every sort of day in one. Azeroth doth not believe in doing things by halves.",
     },
     quiet = {
         "Not every day need be a saga.",
         "A quiet day. I suspect the world needed one, and so did I.",
+        "I did little today, and did it well.",
+        "No dragons, no glory, and no deaths. I shall take it.",
+        "A slow day. My sword has never been so clean.",
     },
     lateNight = {
         "I put down my pen as the sky began to pale. Sleep, I am told, is a thing other people do.",
+        "The birds had begun to sing as I finally slept. They were mocking me.",
+        "I put out the candle long after any sensible person. I regret it already.",
+        "It was nearly morning when I lay down. Tomorrow's me shall be very cross with tonight's me.",
     },
 }
 

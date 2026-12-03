@@ -155,18 +155,37 @@ T.level = {
     "In {zone} I grew unto the {ord} level. {place} shall ever be remembered as the place where it befell.",
     "With a flash of light I reached the {ord} level. My packs were yet full of gray rubbish, but my spirits were high.",
     "The {ord} level, attained {when}. I marked the occasion with a brief and most dignified dance.",
+    "I grew unto the {ord} level {when}, and celebrated by spending every copper I had at the trainer.",
+    "The {ord} level. I flexed before a puddle in {zone} and liked what I saw.",
+    "{When} a golden glow came upon me in {place}. The {ord} level! The local wildlife looked unimpressed.",
+    "I reached the {ord} level, and the quests that had vexed me so now seemed very small. Some of them went gray with shame.",
+    "Ding, as the bards say. The {ord} level, won in {zone}.",
+    "The {ord} level came upon me mid-battle. I was so pleased that I nearly forgot the battle.",
+    "{When} I became of the {ord} level. I wrote to my mother. She asked when I would get a proper job.",
+    "Another level, the {ord}. My spellbook grew heavier, and my purse lighter, in equal measure.",
+    "At the {ord} level I felt wiser. This feeling lasted until my next fight.",
+    "The {ord} level! I announced it to everyone in {place}. Nobody asked.",
+    "I attained the {ord} level in {zone}, and took a moment to admire my new and very slightly larger numbers.",
+    "Up I went, to the {ord} level. A small step for Azeroth; a great one for me.",
+    "{When} the {ord} level found me, sweaty and triumphant, in {place}.",
+    "I reached the {ord} level and resolved to visit my trainer at once. I then went questing for three more hours instead.",
 }
 
 T.levelMilestone = {
     "The {ord} level! A milestone. I paused in {zone} to reckon how far the road had brought me.",
     "{When} I reached the {ord} level. Bards would sing of it, had any bards been paying heed.",
     "The {ord} level at last. I counted my coin, I counted my scars, and found that both had grown.",
+    "The {ord} level, a round and handsome number. I stood a little straighter in {zone} for the rest of the day.",
+    "{When} I passed the {ord} level. I have now been at this longer than some of my enemies have been alive.",
+    "The {ord} level! I treated myself to a hot meal at the inn and told the tale three times before the soup arrived.",
 }
 
 T.levelMax = {
     "THE {ord} LEVEL. I have reached the very summit of mortal might. The true adventure, all agree, beginneth now.",
     "{When}, in {zone}, I attained the {ord} level. No more doth the bar of experience vex me. There is only glory now, and mayhap raiding.",
     "The last chime of all: the {ord} level. I stood a moment in {place} and let it sink in, then went in search of trouble.",
+    "The {ord} level, and no further. I have climbed the whole mountain. The view is mostly of other folk's raids.",
+    "{When} the last of the golden light faded and I was of the {ord} level. I wept, a little, in {place}. Mostly from relief.",
 }
 
 T.deathKiller = {
@@ -176,6 +195,15 @@ T.deathKiller = {
     "I was laid low by {killer} near {place}. When I tell this tale hereafter, I shall tell it otherwise. Much otherwise.",
     "{When} {killer} taught me a sharp lesson in humility. I took the lesson lying down, being dead.",
     "{killer} and I fell to disputing in {zone}. {killer} carried the argument.",
+    "{killer} ended my day early {when}. I lay in {place} and reconsidered several of my choices.",
+    "I was slain by {killer}. I would like it noted that I was winning, right up until the end.",
+    "{When} {killer} struck me down in {zone}. I rose as a ghost and glared at it for some while.",
+    "{killer} killed me in {place}. It did not even have the decency to look surprised.",
+    "Felled by {killer}! I had underestimated it. I had, in truth, not estimated it at all.",
+    "I picked a fight with {killer} in {zone}. I should have picked a different fight.",
+    "{killer} sent me to the spirit healer {when}. She asked who had done it; I mumbled.",
+    "My last sight in {place} was {killer}, looking very pleased with itself.",
+    "I died to {killer}. I shall be telling everyone it was three of them.",
 }
 
 T.deathEnv = {
@@ -183,24 +211,34 @@ T.deathEnv = {
         "I learned {when} that the ground in {zone} is every bit as hard as it looketh.",
         "A short cliff, a long fall. I perished in {place}, vanquished by the very earth.",
         "I essayed to take the scenic road down. The scenery won.",
+        "I stepped off a ledge in {zone} to save time. It saved me no time at all.",
+        "I was certain I could make that jump. I could not make that jump.",
+        "The ground and I met {when}, very suddenly, in {place}.",
     },
     Drowning = {
         "I held my breath for somewhat less time than was required, and so drowned in {zone}.",
         "The waters nigh {place} claimed me. Alas, I was not born with gills.",
+        "I forgot, briefly, that I need air. The waters of {zone} reminded me.",
+        "I went swimming nigh {place} and stayed down rather too long.",
     },
     Fatigue = {
         "I swam too far into the unknown deep and was taken by sheer weariness. The sea keepeth her secrets.",
+        "I swam out past where the map ends. The map ends there for a reason.",
     },
     Fire = {
         "I stood in the fire. Verily, we all knew this day would come.",
         "{When} I learned that fire is hot. Let it be recorded at {place}.",
+        "The floor was on fire. I noticed this after it was too late to matter.",
+        "I stood in the flames at {place} out of sheer stubbornness. The flames were more stubborn.",
     },
     Lava = {
         "I mistook the molten rock for a warm bath. It was no warm bath.",
         "The molten rock, one; myself, none. A brief and fiery end in {zone}.",
+        "I learned that molten rock is not a floor one may walk upon. A hard lesson, and a hot one.",
     },
     Slime = {
         "I slipped into the slime and climbed not out again. A sticky end, and no mistake.",
+        "The slime of {zone} got the better of me. I shall be scrubbing for a week.",
     },
 }
 
@@ -210,6 +248,13 @@ T.deathUnknown = {
     "Death came for me nigh {place}. The spirit healer, as ever, was most understanding.",
     "{When} I made an unlooked-for journey to the graveyard. The view, at least, was fair.",
     "A dark hour in {zone}: I fell. History may be kind. This journal shall not.",
+    "{When} I died in {zone}. I am still not entirely sure what happened, nor do I wish to be.",
+    "Something killed me in {place}. I did not see it. I suspect it saw me.",
+    "I died nigh {place}, which was not where I had planned to die, nor when.",
+    "{When} my health ran out before my courage did. Courage, it transpires, healeth nothing.",
+    "I fell in {zone}. I shall describe it, when asked, as a tactical retreat to the graveyard.",
+    "One moment I was fighting in {place}; the next I was a ghost, running back with a grim face.",
+    "I died in {zone}. The repair bill shall be the true villain of this tale.",
 }
 
 T.loot = {
@@ -219,12 +264,24 @@ T.loot = {
     "Among the usual linen and wolf meat lay {item}. I held a small and private celebration.",
     "{item}! I looked twice to be certain mine eyes did not deceive me.",
     "{When} {zone} gave up a treasure unto me: {item}. I let on that I had planned it all along.",
+    "{item}! I tucked it carefully into my pack, between a wolf pelt and a broken tooth.",
+    "I found {item} in {place}, and decided at once that it had been waiting for me.",
+    "Lo, {item}! The dead beast had clearly not needed it, and I clearly did.",
+    "{When} I came by {item}. I immediately began to wonder what it would sell for.",
+    "My reward in {zone}: {item}. I said a small thanks to whatever gods arrange these things.",
+    "I pulled {item} from the spoils and held it aloft. Nobody was watching. I held it aloft anyway.",
+    "{item} fell to me in {place}. I compared it to what I was wearing and did some very careful arithmetic.",
+    "Among the spoils was {item}, gleaming. My pack grew heavier and my head grew bigger.",
 }
 
 T.lootEpic = {
     "Purple light spilled forth from the spoils: {item}! I shall remember this hour in {zone} till my dying day (and my several dying days thereafter).",
     "{When} I won {item}. Somewhere, a guild hall erupted in cheers.",
     "The odds said nay. The spoils said {item}. I was struck dumb, though but briefly.",
+    "{item}! The very air seemed to hum with it. I hummed along.",
+    "{When} the spoils glowed purple, and there lay {item}. I looked about to make sure it was truly mine.",
+    "I came by {item} in {zone}. I have not stopped looking at it since.",
+    "Fortune, who hath so often spat upon me, handed me {item}. I have chosen to forgive her.",
 }
 
 T.achievement = {
@@ -232,18 +289,27 @@ T.achievement = {
     "\"{ach}\": done. I have added it to the list of things to mention in passing, often.",
     "An honor won in {zone}: \"{ach}\". The heavens took note.",
     "I earned \"{ach}\". Not every hero is given a banner, but I was.",
+    "{When} I earned \"{ach}\". I told the whole of {zone}, whether it wished to know or not.",
+    "\"{ach}\". I read the words several times, to be sure they were about me.",
+    "An honor: \"{ach}\". I stood a little taller, and walked a little slower, so folk might notice.",
 }
 
 T.mount = {
     "{When} I gained a new steed: {mount}. Walking is for other folk now.",
     "A new beast joined my stable: {mount}. I rode it in a small and smug circle.",
     "I came by {mount}. The road ahead seemed suddenly a great deal shorter.",
+    "{mount}! I rode it up and down the road for no reason at all.",
+    "{When} I took the reins of {mount}. My boots, at last, may rest.",
+    "I came by {mount} and named it, privately, something very grand.",
 }
 
 T.pet = {
     "A new companion: {pet}. It straightway began to follow me everywhere, as companions do.",
     "{When} I took in {pet}. I weighed many names, and gave it many snacks.",
     "I gained {pet}, a small friend for the long road through {zone}.",
+    "{pet} joined me {when}. It is small, and I would die for it.",
+    "I took in {pet}. It hath already eaten something it should not have.",
+    "{When} {pet} decided I was its person now. I did not argue.",
 }
 
 T.group = {
@@ -252,6 +318,14 @@ T.group = {
     "Upon the road I met {names}. Strangers became allies, at least until the spoils were divided.",
     "{names} and I shared a company for the first time. Of who pulled the extra foe, I shall say nothing.",
     "For the first time I traveled with {names}. I strove to make a good impression and mostly did.",
+    "{When} I joined with {names}. We agreed on a plan and then, as is tradition, ignored it.",
+    "{names} and I took to the road together in {zone}. I tried not to pull anything I should not.",
+    "In {place} I met {names}. We fought side by side, and only occasionally on each other's toes.",
+    "I traveled with {names} for the first time. Someone said \"just one more,\" and an hour passed.",
+    "{names} joined my company. We were a fine sight, if a slightly disorganized one.",
+    "I fell in with {names} {when}. We split the spoils fairly, or near enough that no one complained aloud.",
+    "First time in company with {names}. I learned their names, their habits, and whom to stand behind.",
+    "{names} and I joined forces in {zone}. Strength in numbers, and also more people to blame.",
 }
 
 T.diary = {
@@ -601,6 +675,7 @@ local TITLES = {
         "Wherein I Learned a Trade",
         "The Apprentice's Lot",
         "Of Tools, and the Using of Them",
+        "Of Craft and Patience",
     },
     death = {
         "A Day of Humbling Lessons",
@@ -616,6 +691,7 @@ local TITLES = {
         "Wherein I Grew Mightier",
         "Of Trainers and Their Fees",
         "How I Waxed in Strength",
+        "A Taller Me",
     },
     loot = {
         "The Treasures of {zone}",
@@ -635,22 +711,29 @@ local TITLES = {
         "Of Deeds Worthy of a Banner",
         "Small Glories, Duly Recorded",
         "A Day of Great Accomplishment",
+        "Honors, Fairly Won",
+        "A Banner Day",
     },
     collect = {
         "Of New Friends with Four Legs",
         "The Stable Groweth",
         "Companions of the Road",
+        "Of Steeds and Small Friends",
+        "The Menagerie Groweth",
     },
     group = {
         "A Fellowship of the Road",
         "Wherein Strangers Became Allies",
         "Of the Company I Kept",
         "Many Hands, One Pull",
+        "Of Friends Made on the Road",
     },
     diary = {
         "Musings in the Margin",
         "Thoughts by the Campfire",
         "Pages from Mine Own Hand",
+        "In Mine Own Words",
+        "A Day of Much Thinking",
     },
     mixed = {
         "A Little of Everything",
@@ -663,6 +746,8 @@ local TITLES = {
         "A Quiet Interlude",
         "The Calm Between",
         "Wherein Little Happened, and That Was Well",
+        "A Gentle Day",
+        "Of Small Things",
     },
 }
 
@@ -727,6 +812,11 @@ local OPENINGS = {
     "I stretched, looked to my packs, and set forth {when}.",
     "Another day, another page. I began in {zone}.",
     "I took up my pen and my sword {when}, in {zone}, and not in that order.",
+    "{When} I laced my boots and stepped out into {zone}.",
+    "The road called, and {when} I answered it.",
+    "I dusted off my armor and began anew in {zone}.",
+    "{When} I opened this book again and found {zone} waiting for me.",
+    "Adventure would not seek itself. {When} I went looking for it in {zone}.",
 }
 
 -- The player's own clock (not the game's), for remarks about late nights.
