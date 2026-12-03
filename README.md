@@ -43,12 +43,33 @@ and put that number on the `## Interface:` line of `Chronicle.toc` (or tick *Loa
 | `/chronicle` (or `/chron`) | Open or close the storybook |
 | `/chronicle latest` | Open the book at the current chapter |
 | `/chronicle export` | Copy the whole book out as plain text (see below) |
+| `/chronicle read` | Read the book aloud from the open page (`/chronicle hush` stops) |
+| `/chronicle narrate on` / `off` | Speak each new moment aloud the instant it's recorded |
+| `/chronicle voice slow` / `normal` / `fast` | How quickly the reader speaks |
 | `/chronicle help` | List commands |
 | `/diary <text>` | Write your own line into the current chapter, e.g. `/diary Hogger cheated.` |
 
 In the book: **Turn back / Turn forth** turn the page (the mouse wheel works too), **Contents** jumps
-to the table of contents, **Latest** jumps to the newest chapter, **Export** copies the book out.
+to the table of contents, **Read aloud** reads from the open page (it becomes **Hush** while reading),
+**Latest** jumps to the newest chapter, **Export** copies the book out.
 Drag the book to move it; Escape or the **x** closes it.
+
+## Reading aloud
+
+Chronicle can read your journal back to you using the game's built-in text-to-speech, which speaks
+with the voices installed on your computer. It's the same system the game uses for its own
+"read chat aloud" accessibility option.
+
+- Click **Read aloud** in the book (or type `/chronicle read`). It reads paragraph by paragraph from
+  the page you're on and turns the pages itself to follow along. It skips the table of contents and the
+  times. Click **Hush**, close the book, or type `/chronicle hush` to stop.
+- `/chronicle narrate on` speaks each new moment as it happens ("I fell to Hogger. In fairness, Hogger
+  had plainly been practising."). Turn it off with `/chronicle narrate off`.
+- The reader uses the voice, speed and volume set in the game's **Text to Speech** options (under
+  Accessibility), if your client has them. `/chronicle voice slow|normal|fast` sets Chronicle's own speed.
+- **No sound?** Your computer needs a speech voice installed. On Windows, see Settings > Time & language >
+  Speech, then restart the game. If the client has no text-to-speech at all, the **Read aloud** button
+  is simply hidden.
 
 ## Saving your book to your computer
 
@@ -105,6 +126,7 @@ Chronicle/
   Narrator.lua    sentence and chapter-title templates
   Events.lua      game event capture
   UI.lua          the book frame and the export window
+  Speech.lua      reading aloud (text-to-speech)
   Media/
     BookSpread.tga  the aged two-page book texture
 tools/
