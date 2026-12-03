@@ -52,14 +52,26 @@ end
 -- Zones: first visit
 ---------------------------------------------------------------------------
 
+-- Arrivals that make a zone a favorite haunt.
+local HAUNT_VISITS = { [10] = true, [25] = true, [50] = true, [100] = true }
+
 local function CheckZone()
     if not Chronicle.ready then return end
     local zone, sub = Chronicle.GetLocation()
     if not zone then return end
-    local seen = Chronicle.char.seenZones
-    if seen[zone] then return end
-    seen[zone] = time()
-    Chronicle.AddEntry("zone", { zone = zone, subzone = sub })
+    local c = Chronicle.char
+    -- Count arrivals, not reloads or relogs in the same place.
+    if c.lastZone == zone then return end
+    c.lastZone = zone
+    local visits = (c.zoneVisits[zone] or 0) + 1
+    c.zoneVisits[zone] = visits
+
+    if not c.seenZones[zone] then
+        c.seenZones[zone] = time()
+        Chronicle.AddEntry("zone", { zone = zone, subzone = sub })
+    elseif HAUNT_VISITS[visits] then
+        Chronicle.AddEntry("haunt", { zone = zone, visits = visits })
+    end
 end
 
 local function QueueZoneCheck()
@@ -80,6 +92,7 @@ handlers.PLAYER_LEVEL_UP = function(level)
     -- UnitLevel hasn't updated yet when this fires; the event argument has.
     if not Usable(level) then level = nil end
     level = tonumber(level) or ((SafeCall(UnitLevel, "player") or 0) + 1)
+    if Chronicle.char then Chronicle.char.level = level end
     Chronicle.AddEntry("level", { level = level })
 end
 
@@ -244,7 +257,7 @@ local function GetSelfLootPatterns()
     return selfLootPatterns
 end
 
--- Item quality from the link colour, for when the item isn't cached yet.
+-- Item quality from the link color, for when the item isn't cached yet.
 local COLOR_QUALITY = {
     ff9d9d9d = 0, ffffffff = 1, ff1eff00 = 2, ff0070dd = 3,
     ffa335ee = 4, ffff8000 = 5, ffe6cc80 = 6,
@@ -343,9 +356,14 @@ local function GroupUnits()
     return units
 end
 
+local REUNION_SECONDS = 14 * 86400 -- apart this long counts as a reunion
+
 local function ScanGroup()
     if not Chronicle.ready then return end
     local seen = Chronicle.char.seenGroupmates
+    local last = Chronicle.char.groupLast
+    local now = time()
+    local reunited = {}
     local me = PlayerName()
     local myRealm = Chronicle.char.realm
     local unknown = UNKNOWNOBJECT or "Unknown"
@@ -358,15 +376,25 @@ local function ScanGroup()
         local isPlayer = SafeCall(UnitIsPlayer, unit)
         if name and name ~= unknown and name ~= me and isPlayer ~= false then
             local key = name .. "-" .. (realm or myRealm or "")
+            local display = realm and (name .. "-" .. realm) or name
             if not seen[key] then
-                seen[key] = time()
-                newNames[#newNames + 1] = realm and (name .. "-" .. realm) or name
+                seen[key] = now
+                newNames[#newNames + 1] = display
+            else
+                local before = last[key] or seen[key]
+                if type(before) == "number" and now - before >= REUNION_SECONDS then
+                    reunited[#reunited + 1] = display
+                end
             end
+            last[key] = now
         end
     end
 
     if #newNames > 0 then
         Chronicle.AddEntry("group", { names = newNames })
+    end
+    if #reunited > 0 then
+        Chronicle.AddEntry("reunion", { names = reunited })
     end
 end
 
@@ -394,8 +422,33 @@ handlers.ADDON_LOADED = function(name)
     end
 end
 
+---------------------------------------------------------------------------
+-- Gold: milestones, and the session's takings (read by the epilogue)
+---------------------------------------------------------------------------
+
+local GOLD_MARKS = { 10, 100, 1000 } -- in gold
+
+local function CheckMoney(record)
+    local money = SafeCall(GetMoney)
+    if type(money) ~= "number" or not Chronicle.char then return end
+    if Chronicle.currentChapter then Chronicle.currentChapter.moneyEnd = money end
+    local marks = Chronicle.char.moneyMarks
+    for _, gold in ipairs(GOLD_MARKS) do
+        if money >= gold * 10000 and not marks[gold] then
+            marks[gold] = time()
+            if record then Chronicle.AddEntry("wealth", { gold = gold }) end
+        end
+    end
+end
+
+handlers.PLAYER_MONEY = function()
+    if Chronicle.ready then CheckMoney(true) end
+end
+
 handlers.PLAYER_LOGIN = function()
     Chronicle.OnLogin()
+    -- Gold already in the purse at login isn't a new milestone.
+    pcall(CheckMoney, false)
     playerGUID = SafeCall(UnitGUID, "player")
     if not Usable(playerGUID) then playerGUID = nil end
 end

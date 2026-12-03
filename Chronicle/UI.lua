@@ -10,6 +10,21 @@ local Narrator = ns.Narrator
 local UI = {}
 ns.UI = UI
 
+-- Whose book is open: nil for the logged-in character, or another
+-- character's key ("Name-Realm") taken down from the bookshelf.
+local viewKey
+
+function UI.ViewedChar()
+    if viewKey and ChronicleDB and ChronicleDB.chars and ChronicleDB.chars[viewKey] then
+        return ChronicleDB.chars[viewKey]
+    end
+    return Chronicle.char
+end
+
+local function IsOwnBook()
+    return UI.ViewedChar() == Chronicle.char
+end
+
 ---------------------------------------------------------------------------
 -- Look and layout
 ---------------------------------------------------------------------------
@@ -71,7 +86,9 @@ local function FormatDuration(seconds)
     seconds = math.max(0, seconds or 0)
     local h = math.floor(seconds / 3600)
     local m = math.floor((seconds % 3600) / 60)
-    if h > 0 then
+    if h > 0 and m == 0 then
+        return string.format("%d hour%s", h, h == 1 and "" or "s")
+    elseif h > 0 then
         return string.format("%d hour%s and %d minute%s", h, h == 1 and "" or "s", m, m == 1 and "" or "s")
     end
     return string.format("%d minute%s", m, m == 1 and "" or "s")
@@ -94,19 +111,20 @@ local function BuildBlocks()
     local function add(style, text) blocks[#blocks + 1] = { style = style, text = text } end
     local function pageBreak() blocks[#blocks + 1] = { pageBreak = true } end
 
-    local c = Chronicle.char
+    local c = UI.ViewedChar()
     local chapters = (c and c.chapters) or {}
     local name = (c and c.name) or "a Hero"
 
     -- Title page
-    add("bookTitle", "The Chronicle of " .. name)
+    local epithet = Narrator.Epithet()
+    add("bookTitle", "The Chronicle of " .. name .. (epithet and (" " .. epithet) or ""))
     local desc = "Being the true & faithful journal of " .. name
     local who = {}
     if c and c.race then who[#who + 1] = c.race end
     if c and c.class then who[#who + 1] = c.class end
     if #who > 0 then desc = desc .. ", " .. table.concat(who, " ") end
     if c and c.realm then desc = desc .. " of " .. c.realm end
-    local level = Chronicle.SafeCall(UnitLevel, "player")
+    local level = IsOwnBook() and Chronicle.SafeCall(UnitLevel, "player") or (c and c.level)
     if level then desc = desc .. ", now of level " .. level end
     add("subtitle", desc)
 
@@ -125,6 +143,10 @@ local function BuildBlocks()
     local first = chapters[1]
     add("body", "Herein I set down mine adventures as they befell me, faithfully and with only "
         .. "the smallest embellishment. Begun upon " .. Narrator.OldDate(first.startTime or time()) .. ".")
+    local journey = Narrator.JourneyLine()
+    if journey then add("meta", journey) end
+    local shelf = UI.ShelfLine()
+    if shelf then add("meta", shelf) end
     add("spacer", " ")
     add("heading", "Contents")
 
@@ -137,7 +159,8 @@ local function BuildBlocks()
         end
     end
 
-    -- Chapters
+    -- Chapters, narrated in order with a running memory for callbacks.
+    local ctx = Narrator.NewContext()
     for i, ch in ipairs(chapters) do
         local entries = ch.entries or {}
         if #entries > 0 then
@@ -146,9 +169,10 @@ local function BuildBlocks()
             add("chapterLabel", Narrator.ChapterLabel(i))
             add("chapterTitle", titles[i])
             add("meta", ChapterMeta(ch, ch == Chronicle.currentChapter))
-            add("body", Narrator.ChapterOpening(ch))
+            add("body", Narrator.ChapterOpening(ch, i, chapters))
             for _, e in ipairs(entries) do
-                local text = Narrator.EntryText(e)
+                local text = Narrator.EntryText(e, ctx)
+                Narrator.Advance(ctx, e)
                 if e.type == "diary" then
                     text = "|cff6b4724Writ in mine own hand:|r \"" .. text .. "\""
                 end
@@ -157,6 +181,8 @@ local function BuildBlocks()
                 end
                 add("body", text)
             end
+            local epilogue = Narrator.ChapterEpilogue(ch, ch == Chronicle.currentChapter)
+            if epilogue then add("body", epilogue) end
             local tally = Narrator.TallyLine(ch)
             if tally then
                 add("metaLeft", "Reckoned in the margin: " .. tally .. ".")
@@ -295,7 +321,9 @@ local function Render()
 end
 
 local function Rebuild()
+    Narrator.subject = UI.ViewedChar()
     local ok, blocks, starts = pcall(BuildBlocks)
+    Narrator.subject = nil
     if not ok then
         blocks = { { style = "body", text = "The ink hath smudged and this book cannot be read. (Error: " .. tostring(blocks) .. ")" } }
         starts = {}
@@ -304,7 +332,7 @@ local function Rebuild()
 end
 
 local function GoToLatest()
-    local c = Chronicle.char
+    local c = UI.ViewedChar()
     local chapters = (c and c.chapters) or {}
     for i = #chapters, 1, -1 do
         local p = chapterPage[i]
@@ -317,12 +345,12 @@ local function GoToLatest()
 end
 
 local function AddBookArt(f, texCoords)
-    -- Plain parchment colour underneath, in case the texture fails to load.
+    -- Plain parchment color underneath, in case the texture fails to load.
     local fallback = f:CreateTexture(nil, "BACKGROUND", nil, -8)
     fallback:SetAllPoints()
     SetColor(fallback, 0.85, 0.75, 0.55)
 
-    -- The aged book: leather cover, ragged burnt pages, stains, spine.
+    -- The aged book: leather cover, ragged burned pages, stains, spine.
     local art = f:CreateTexture(nil, "BACKGROUND", nil, -7)
     art:SetAllPoints()
     art:SetTexture(BOOK_TEXTURE)
@@ -438,7 +466,7 @@ end
 -- stored in ChronicleDB.exports, which the game writes to disk on logout.
 ---------------------------------------------------------------------------
 
--- Strip colour codes and link escapes for plain text.
+-- Strip color codes and link escapes for plain text.
 local function PlainText(s)
     s = s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
     s = s:gsub("|H.-|h(.-)|h", "%1")
@@ -448,7 +476,10 @@ end
 
 -- The whole book as plain text, ready to paste into a file.
 function UI.BuildExportText()
-    local blocks = BuildBlocks()
+    Narrator.subject = UI.ViewedChar()
+    local ok, blocks = pcall(BuildBlocks)
+    Narrator.subject = nil
+    if not ok then error(blocks, 0) end
     local out = {}
     for _, b in ipairs(blocks) do
         if b.pageBreak then
@@ -544,7 +575,7 @@ function UI.OpenExport()
     -- Keep a copy in SavedVariables, written to disk on logout or /reload.
     if ChronicleDB and Chronicle.charKey then
         ChronicleDB.exports = ChronicleDB.exports or {}
-        ChronicleDB.exports[Chronicle.charKey] = { time = time(), text = text }
+        ChronicleDB.exports[viewKey or Chronicle.charKey] = { time = time(), text = text }
     end
 
     local f = exportFrame or CreateExportFrame()
@@ -562,7 +593,88 @@ end
 -- Public
 ---------------------------------------------------------------------------
 
-function UI.Open(jumpToLatest)
+---------------------------------------------------------------------------
+-- The bookshelf: every character's journal on this account
+---------------------------------------------------------------------------
+
+local function HasEntries(c)
+    for _, ch in ipairs((c and c.chapters) or {}) do
+        if #(ch.entries or {}) > 0 then return true end
+    end
+    return false
+end
+
+-- Other characters with journals, sorted by name: { { key, char }, ... }
+local function OtherBooks()
+    local list = {}
+    local shown = UI.ViewedChar()
+    for key, c in pairs((ChronicleDB and ChronicleDB.chars) or {}) do
+        if c ~= shown and HasEntries(c) then list[#list + 1] = { key = key, char = c } end
+    end
+    table.sort(list, function(a, b) return a.key < b.key end)
+    return list
+end
+
+local function BookLabel(c)
+    local label = c.name or "?"
+    if Chronicle.char and c.realm ~= Chronicle.char.realm then label = label .. " of " .. (c.realm or "?") end
+    if c.class then label = label .. " (" .. c.class .. ")" end
+    return label
+end
+
+-- "Also upon this shelf: the journals of Bob (Warrior) and Ann (Priest)."
+function UI.ShelfLine()
+    local others = OtherBooks()
+    if #others == 0 then return nil end
+    local names = {}
+    for i, o in ipairs(others) do
+        if i > 5 then names[#names + 1] = (#others - 5) .. " more"; break end
+        names[#names + 1] = BookLabel(o.char)
+    end
+    local list = #names == 1 and names[1]
+        or (table.concat(names, ", ", 1, #names - 1) .. " and " .. names[#names])
+    local hint = IsOwnBook() and "/chronicle book <name> to read one." or "/chronicle book me to return to thine own."
+    return "Also upon this shelf: the journals of " .. list .. ". " .. hint
+end
+
+function UI.ListShelf()
+    local others = OtherBooks()
+    if #others == 0 then
+        Chronicle.Print("Thine is the only journal upon the shelf. Each of thy characters keeps their own once they have played with Chronicle.")
+        return
+    end
+    Chronicle.Print("Journals upon the shelf:")
+    for _, o in ipairs(others) do Chronicle.Print("  " .. BookLabel(o.char)) end
+    Chronicle.Print("/chronicle book <name> to read one, /chronicle book me for thine own.")
+end
+
+-- Open another character's journal by (part of) their name.
+function UI.OpenBook(name)
+    name = (name or ""):lower()
+    local found
+    for key, c in pairs((ChronicleDB and ChronicleDB.chars) or {}) do
+        local n = (c.name or ""):lower()
+        if HasEntries(c) and (n == name or key:lower() == name) then found = key break end
+    end
+    if not found then
+        for key, c in pairs((ChronicleDB and ChronicleDB.chars) or {}) do
+            if HasEntries(c) and (c.name or ""):lower():find(name, 1, true) then found = key break end
+        end
+    end
+    if not found then
+        Chronicle.Print("No journal for \"" .. name .. "\" is upon the shelf. Type /chronicle book to see them all.")
+        return
+    end
+    if ns.Speech and ns.Speech.IsReading() then ns.Speech.Stop() end
+    viewKey = (found ~= Chronicle.charKey) and found or nil
+    UI.Open(true, true)
+end
+
+function UI.Open(jumpToLatest, keepView)
+    if not keepView and viewKey then
+        viewKey = nil -- /chronicle always opens thine own book
+        jumpToLatest = true
+    end
     if not book then
         CreateBook()
         jumpToLatest = true -- first open of the session: start at today's chapter

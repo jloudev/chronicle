@@ -45,6 +45,9 @@ and put that number on the `## Interface:` line of `Chronicle.toc` (or tick *Loa
 | `/chronicle export` | Copy the whole book out as plain text (see below) |
 | `/chronicle read` | Read the book aloud from the open page (`/chronicle hush` stops) |
 | `/chronicle narrate on` / `off` | Speak each new moment aloud the instant it's recorded |
+| `/chronicle book` | List your other characters' journals |
+| `/chronicle book <name>` / `me` | Read another character's journal / go back to your own |
+| `/chronicle epithet <title>` / `auto` / `none` | Set the title you're known by (it's earned automatically otherwise) |
 | `/chronicle voices` | List the speech voices on your computer and show which one reads your book |
 | `/chronicle voice <name>` | Choose a voice by part of its name, e.g. `/chronicle voice hazel` |
 | `/chronicle voice auto` / `game` | Go back to automatic matching / use the game's own Text to Speech voice |
@@ -67,7 +70,7 @@ with the voices installed on your computer. It's the same system the game uses f
   the page you're on and turns the pages itself to follow along. It skips the table of contents and the
   times. Click **Hush**, close the book, or type `/chronicle hush` to stop.
 - `/chronicle narrate on` speaks each new moment as it happens ("I fell to Hogger. In fairness, Hogger
-  had plainly been practising."). Turn it off with `/chronicle narrate off`.
+  had plainly been practicing."). Turn it off with `/chronicle narrate off`.
 - **The voice is matched to your character.** Out of the voices installed on your computer, Chronicle picks
   one of the same sex as your character and in the same language as your game client. Among English
   voices it leans towards British ones, because olde English sounds best that way. A female Gnome gets
@@ -115,6 +118,63 @@ with real time, in-game time, zone, subzone and your level.
 | First time grouping with someone | `GROUP_ROSTER_UPDATE`, once per player, people who join together are written up as one entry |
 | Your own notes | `/diary <text>` |
 
+### It remembers, and it knows who you are
+
+The journal isn't just fill-in-the-blanks. It keeps a running memory of your whole story, so later
+entries call back to earlier ones:
+
+- **Nemeses:** die to the same foe again and it notices. *"Hogger again! We are become old acquaintances,
+  Hogger and I."* By the fifth time: *"Slain by Hogger. Naturally. I have begun to set a place for Hogger
+  at supper."*
+- **Streaks and milestones:** *"Twice within the hour!"*, your tenth death (*"The spirit healer hath begun
+  to call me by name."*), your first purple item, every tenth new land.
+- **Your class and race:** a Mage might *"turn a passing sheep into a slightly different sheep"* to celebrate
+  a level, a Paladin *"had my divine shield ready, I simply forgot to raise it"*, and a Gnome notes that
+  *"being but three feet tall, I had at least the shortest distance to fall."*
+- **Classic-era moments:** your first talent point at 10, and finally being able to ride at 40 (*"if only
+  I had the gold. I had not the gold."*).
+- **Late nights:** play in the small hours (by your real clock) and the chapter opens with *"Sleep being for
+  lesser folk…"* and closes with *"Sleep, I am told, is a thing other people do."*
+- **How long you played:** a quick login is *"A brief outing; I had scarcely laced my boots."* Three hours or
+  more and *"My legs have lodged a formal complaint."* Six or more: *"I am no longer certain what the sun
+  looks like."* The title page totals it all up: *"Upon the road 34 days, across 51 sittings, some 80 hours
+  in all."*
+- **When you played:**
+  - **Coming back after a break:** *"It had been 40 days since last I wrote. I blew the dust from these
+    pages…"*
+  - **Daily streaks:** *"The fifth day running that I have taken up this book."*
+  - **Several sittings in one day:** *"My third sitting this day. I am nothing if not devoted."*
+  - **Day of the week:** Friday nights, Mondays, lazy weekend mornings and a stolen lunch hour.
+  - **Holidays by your real calendar:** Winter Veil (Christmas), Hallow's End (Halloween), New Year's,
+    Valentine's, Midsummer, April Fools', Pilgrim's Bounty (Thanksgiving) and the Fourth of July.
+  - **The journal's anniversary:** one year to the day since it began.
+- **Favorite places:** a land you keep coming back to becomes *"mine old haunt"* on your 10th, 25th, 50th
+  and 100th arrival.
+- **Gold:** your first 10, 100 and 1000 gold (*"I could at last afford a proper steed, or a great many
+  cheeses. I thought long on the cheeses."*), and each chapter's closing notes what you gained or lost:
+  *"I ended the day 65 gold the poorer. The repair bills alone were a scandal."*
+- **Reunions:** grouping again with someone you haven't seen in two weeks or more: *"A reunion! Bob and I
+  traveled together once more, as though no time had passed. Much time had passed."*
+- **Your own words:** the last `/diary` line of a chapter is quoted back in its closing:
+  *"Of all the day, I shall remember chiefly what I wrote: 'Hogger owes me money.'"*
+- **Pace and pride:** *"Two levels within the hour! The trainers can scarce keep up."*, *"It had been twelve
+  days since last I grew."*, and dying right after a level-up: *"Not ten minutes mightier, and already slain."*
+- **Epilogues:** each finished chapter ends with a closing line, e.g. *"And so ended a day upon which I died
+  4 times. I regret nothing, save all of it."*
+- **An epithet you earn:** the book's title becomes *The Chronicle of Jessie the Oft-Slain* (or the
+  Wanderer, the Acquisitive, the Companionable, the Unbowed…) based on how you actually play.
+  `/chronicle epithet` shows yours, `/chronicle epithet the Bold` sets your own, `/chronicle epithet none`
+  removes it and `/chronicle epithet auto` goes back to earning it.
+
+The same moment always reads the same way, and the same joke never appears twice within a few entries.
+All the jokes live in `Flavor.lua`, so it's easy to add your own.
+
+### Several characters
+
+Every character keeps their own journal (and their own epithet), saved per character and realm. The title
+page lists the others on your **bookshelf**, and `/chronicle book <name>` opens one from any character,
+read aloud in a voice that suits that character. `/chronicle book me` (or just `/chronicle`) goes back to your own.
+
 ### Chapters
 
 A chapter is one play session, from login to logout. A `/reload` (or relogging within ~20 seconds)
@@ -136,7 +196,8 @@ session gives *"Of Adventures, Assorted"*. A tally of the chapter's moments is w
 Chronicle/
   Chronicle.toc   addon manifest
   Core.lua        saved data, sessions/chapters, slash commands
-  Narrator.lua    sentence and chapter-title templates
+  Flavor.lua     the personal touches: class/race jokes, nemeses, epilogues, epithets
+  Narrator.lua    sentence and chapter-title templates, and the running memory
   Events.lua      game event capture
   UI.lua          the book frame and the export window
   Speech.lua      reading aloud (text-to-speech)
