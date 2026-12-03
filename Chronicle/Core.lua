@@ -259,7 +259,8 @@ SlashCmdList["CHRONICLE"] = function(msg)
         Chronicle.Print("/chronicle export - copy the whole book out as plain text")
         Chronicle.Print("/chronicle read - read the book aloud from the open page;  /chronicle hush - stop")
         Chronicle.Print("/chronicle narrate on|off - speak each new moment aloud as it happens")
-        Chronicle.Print("/chronicle voice slow|normal|fast - how quickly the reader speaks")
+        Chronicle.Print("/chronicle voices - list voices and show which one reads your book")
+        Chronicle.Print("/chronicle voice <name>|auto|game - choose the voice;  voice slow|normal|fast - speed")
         Chronicle.Print("/diary <text> - write your own line in the current chapter")
         return
     end
@@ -289,14 +290,18 @@ SlashCmdList["CHRONICLE"] = function(msg)
             Chronicle.Print("This client has no text-to-speech, so nothing can be spoken.")
         end
         Chronicle.Print("Speaking new moments aloud: " .. (ChronicleDB.settings.narrateLive and "on" or "off"))
+    elseif msg == "voices" then
+        ns.Speech.ListVoices()
     elseif msg:match("^voice") then
+        local arg = msg:match("^voice%s+(.+)$")
         local rates = { slow = -4, normal = 0, fast = 4 }
-        local rate = rates[msg:match("^voice%s+(%a+)") or ""]
-        if rate then
-            ns.Speech.SetRate(rate)
-            Chronicle.Print("The reader will now speak " .. msg:match("^voice%s+(%a+)") .. ".")
+        if not arg then
+            ns.Speech.ListVoices()
+        elseif rates[arg] then
+            ns.Speech.SetRate(rates[arg])
+            Chronicle.Print("The reader will now speak " .. arg .. ".")
         else
-            Chronicle.Print("Usage: /chronicle voice slow|normal|fast")
+            ns.Speech.SetVoice(arg) -- "auto", "game", or part of a voice's name
         end
     else
         ns.UI.Toggle()
