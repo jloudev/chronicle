@@ -481,6 +481,22 @@ local function EntryHour(entry, hour)
     if entry.gameTime then return tonumber(entry.gameTime:match("^(%d+)")) end
 end
 
+-- Everything worth saying about a land on first arrival: a joke, its
+-- history, and anything that depends on my faction.
+local function ZoneRemarks(zone)
+    local pool = {}
+    local function add(list)
+        for _, line in ipairs(list or {}) do pool[#pool + 1] = line end
+    end
+    zone = zone or ""
+    add(Flavor.zoneRemarks[zone])
+    add(Flavor.zoneLore and Flavor.zoneLore[zone])
+    local byFaction = Flavor.zoneLoreFaction and Flavor.zoneLoreFaction[zone]
+    local c = Subject()
+    if byFaction and c and c.faction then add(byFaction[c.faction]) end
+    return pool
+end
+
 local function CharTokens()
     local c = Subject() or {}
     return c.classFile, c.raceFile
@@ -515,15 +531,15 @@ local function NarrateDeath(entry, d, v, seed, ctx)
     if d.killer and not ctx.killers[d.killer] then
         local name = d.killer:lower()
         for _, f in ipairs(Flavor.knownFoes) do
-            if name:find(f.match, 1, true) then
+            if (f.exact and name == f.match) or (not f.exact and name:find(f.match, 1, true)) then
                 foe = Pick(f.lines, seed)
                 break
             end
         end
     end
 
-    local suffix = Flavor.deathMilestone[count]
-        or foe
+    local suffix = foe
+        or Flavor.deathMilestone[count]
         or (justLeveled and Flavor.deathAfterLevel)
         or Aside(ctx, Flavor.classDeath[classFile or ""], seed, 0.3)
         or Aside(ctx, Flavor.raceDeath[raceFile or ""], seed + 5, 0.25)
@@ -582,8 +598,8 @@ function Narrator.Narrate(entry, hour, ctx)
         if n % 10 == 0 then
             suffix = Fill(Flavor.zoneMilestone, { n = NUMBER_WORDS[n] or n })
         else
-            local remarks = Flavor.zoneRemarks[v.zone or ""]
-            if remarks then
+            local remarks = ZoneRemarks(v.zone)
+            if #remarks > 0 then
                 suffix = Pick(remarks, seed)
             else
                 local _, raceFile = CharTokens()

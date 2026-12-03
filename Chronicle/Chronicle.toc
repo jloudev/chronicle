@@ -15,6 +15,7 @@
 
 Core.lua
 Flavor.lua
+Lore.lua
 Narrator.lua
 Events.lua
 UI.lua
