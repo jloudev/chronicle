@@ -45,6 +45,8 @@ and put that number on the `## Interface:` line of `Chronicle.toc` (or tick *Loa
 | `/chronicle export` | Copy the whole book out as plain text (see below) |
 | `/chronicle read` | Read the book aloud from the open page (`/chronicle hush` stops) |
 | `/chronicle narrate on` / `off` | Speak each new moment aloud the instant it's recorded |
+| `/chronicle book` | List your other characters' journals |
+| `/chronicle book <name>` / `me` | Read another character's journal / go back to your own |
 | `/chronicle epithet <title>` / `auto` / `none` | Set the title you're known by (it's earned automatically otherwise) |
 | `/chronicle voices` | List the speech voices on your computer and show which one reads your book |
 | `/chronicle voice <name>` | Choose a voice by part of its name, e.g. `/chronicle voice hazel` |
@@ -146,6 +148,15 @@ entries call back to earlier ones:
   - **Holidays by your real calendar:** Winter Veil (Christmas), Hallow's End (Halloween), New Year's,
     Valentine's, Midsummer, April Fools', Pilgrim's Bounty (Thanksgiving) and the Fourth of July.
   - **The journal's anniversary:** one year to the day since it began.
+- **Favorite places:** a land you keep coming back to becomes *"mine old haunt"* on your 10th, 25th, 50th
+  and 100th arrival.
+- **Gold:** your first 10, 100 and 1000 gold (*"I could at last afford a proper steed, or a great many
+  cheeses. I thought long on the cheeses."*), and each chapter's closing notes what you gained or lost:
+  *"I ended the day 65 gold the poorer. The repair bills alone were a scandal."*
+- **Reunions:** grouping again with someone you haven't seen in two weeks or more: *"A reunion! Bob and I
+  traveled together once more, as though no time had passed. Much time had passed."*
+- **Your own words:** the last `/diary` line of a chapter is quoted back in its closing:
+  *"Of all the day, I shall remember chiefly what I wrote: 'Hogger owes me money.'"*
 - **Pace and pride:** *"Two levels within the hour! The trainers can scarce keep up."*, *"It had been twelve
   days since last I grew."*, and dying right after a level-up: *"Not ten minutes mightier, and already slain."*
 - **Epilogues:** each finished chapter ends with a closing line, e.g. *"And so ended a day upon which I died
@@ -157,6 +168,12 @@ entries call back to earlier ones:
 
 The same moment always reads the same way, and the same joke never appears twice within a few entries.
 All the jokes live in `Flavor.lua`, so it's easy to add your own.
+
+### Several characters
+
+Every character keeps their own journal (and their own epithet), saved per character and realm. The title
+page lists the others on your **bookshelf**, and `/chronicle book <name>` opens one from any character,
+read aloud in a voice that suits that character. `/chronicle book me` (or just `/chronicle`) goes back to your own.
 
 ### Chapters
 

@@ -170,7 +170,7 @@ F.earlyMorningOpening = {
 
 F.epilogue = {
     death = {
-        "And so ended a day upon which I died {deaths} times. I regret nothing, save all of it.",
+        "And so ended a day upon which I died {times}. I regret nothing, save all of it.",
         "I closed my eyes that night, and was glad it was for sleep alone.",
     },
     level = {
@@ -305,3 +305,57 @@ F.fastLevel = {
 }
 F.slowLevel = "It had been {days} days since last I grew. I had begun to fear I was finished growing."
 F.deathAfterLevel = "Not ten minutes mightier, and already slain. Pride goeth before a fall, and so did I."
+
+---------------------------------------------------------------------------
+-- Favorite places, gold, reunions, and your own words
+---------------------------------------------------------------------------
+
+-- Arriving in the same land for the 10th / 25th / 50th / 100th time.
+F.haunt = {
+    [10] = {
+        "{zone} hath become mine old haunt. Ten times now I have come here, and still the wolves do not know my name.",
+        "Back in {zone}, for the tenth time. The innkeeper no longer asks what I will have.",
+    },
+    [25] = {
+        "Five and twenty visits to {zone}. I have begun to give directions to strangers, mostly wrong ones.",
+    },
+    [50] = {
+        "My fiftieth return to {zone}. I am less a visitor here than a piece of the furniture.",
+    },
+    [100] = {
+        "One hundred times to {zone}. They should name a road after me. They have not.",
+    },
+}
+
+-- Reaching 10 / 100 / 1000 gold for the first time.
+F.wealth = {
+    [10] = "Ten gold pieces to my name! I jingled as I walked, and walked more than strictly necessary.",
+    [100] = "One hundred gold! I could at last afford a proper steed, or a great many cheeses. I thought long on the cheeses.",
+    [1000] = "A thousand gold. I am wealthy beyond the dreams of the goblins, and they dream very large.",
+}
+
+-- Grouping again with someone not seen for two weeks or more.
+F.reunion = {
+    "{When} I fell in again with {names}, whom I had not seen in many a day. We spoke of old times, and old wipes.",
+    "A reunion! {names} and I traveled together once more, as though no time had passed. Much time had passed.",
+    "Who should I meet in {zone} but {names}, my companion of days gone by. I pretended to remember everything.",
+}
+
+-- The session's takings, added to the chapter's closing lines. {money} is "3 gold and 20 silver".
+F.money = {
+    gain = {
+        "I was richer by {money} by day's end, and poorer only in dignity.",
+        "My purse was heavier by {money}. I shook it, to hear the difference.",
+    },
+    loss = {
+        "I ended the day {money} the poorer. The repair bills alone were a scandal.",
+        "Some {money} departed my purse this day, and I could not say where most of it went.",
+    },
+}
+
+-- Quoting the last /diary line of a chapter in its closing.
+F.diaryQuote = {
+    "Of all the day, I shall remember chiefly what I wrote: \"{text}\"",
+    "As I set down at the time: \"{text}\" I stand by it.",
+    "And let it be remembered, in mine own words: \"{text}\"",
+}
