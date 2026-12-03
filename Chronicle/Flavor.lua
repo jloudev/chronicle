@@ -490,6 +490,13 @@ F.epilogue = {
         "I shall mention today's honors at every opportunity, and several that are not.",
         "Proud work. I slept like a hero.",
     },
+    quest = {
+        "I fell asleep counting my rewards. Mostly they were green boots.",
+        "Every questgiver in the land was pleased with me. I was pleased with myself, which is less rare.",
+        "My feet ached from running errands. Heroism, it transpires, is mostly errands.",
+        "I went to bed with an empty quest log and a full heart. The quest log was full again by morning.",
+        "Another day of helping strangers. Not one of them offered to help me back.",
+    },
     craft = {
         "I washed the soot from my hands and called it a day well spent.",
         "No great deeds today, but a great many useful things. Someone must make the bandages.",
@@ -538,8 +545,9 @@ F.epithets = {
     { title = "the Ascended", test = function(s) return s.maxLevel end },
     { title = "the Acquisitive", test = function(s) return s.loot >= 8 and s.loot > s.zone and s.loot > s.group end },
     { title = "the Companionable", test = function(s) return s.group >= 6 and s.group > s.zone end },
+    { title = "the Dutiful", test = function(s) return s.quests >= 200 and s.quests > s.death * 10 end },
+    { title = "the Industrious", test = function(s) return s.profession >= 5 and s.profession > s.zone and s.profession > s.death end },
     { title = "the Wanderer", test = function(s) return s.zone >= 8 end },
-    { title = "the Industrious", test = function(s) return s.profession >= 5 and s.profession > s.death end },
     { title = "the Scribbler", test = function(s) return s.diary >= 5 and s.diary > s.death end },
     { title = "the Unlucky", test = function(s) return s.death >= 5 end },
     { title = "the Hopeful", test = function() return true end },
@@ -664,10 +672,98 @@ F.money = {
     gain = {
         "I was richer by {money} by day's end, and poorer only in dignity.",
         "My purse was heavier by {money}. I shook it, to hear the difference.",
+        "I came home {money} richer, and spent the evening deciding what not to buy with it.",
+        "{money} the richer! I bit one of the coins, as I have seen others do. I do not know why they do it.",
     },
     loss = {
         "I ended the day {money} the poorer. The repair bills alone were a scandal.",
         "Some {money} departed my purse this day, and I could not say where most of it went.",
+        "I was {money} poorer by nightfall. Adventure is a fine thing, but it is not a cheap one.",
+        "My purse lost {money} this day. I have checked it twice, in case the coins were hiding.",
+    },
+    -- Ending a sitting with less than a silver to my name (from level 10 on).
+    broke = {
+        "I ended the day with scarcely a copper to my name. Heroes, it transpires, are not well paid.",
+        "My purse was empty enough to echo. I shall eat wolf meat until further notice.",
+        "I had not a silver left by nightfall. I am rich in experience, which buyeth nothing.",
+    },
+    -- A big repair bill ({repair}) on a day that cost money overall.
+    repairs = {
+        "The blacksmith took {repair} to mend my armor. He smiled the whole time.",
+        "I paid {repair} in repairs. Dying is free; it is the armor that costeth.",
+        "Repairs alone cost me {repair}. The blacksmith hath named his new house after me.",
+    },
+    -- A good day selling to merchants ({sold}) on a day that made money.
+    merchant = {
+        "I sold my odds and ends to the merchants for {sold}. One man's broken tooth is another man's profit.",
+        "The merchants paid me {sold} for my rubbish. I did not argue. I did not dare.",
+        "{sold} from the merchants, for things I had been carrying about in my packs for days. Never let it be said that hoarding doth not pay.",
+    },
+}
+
+-- A single merchant visit that earned a new record (at least 5 gold, and
+-- half again the last record). {money} is the amount.
+F.bigSale = {
+    "I emptied my packs onto a merchant's counter and walked away {money} the richer. He looked as surprised as I.",
+    "A merchant paid me {money} for one armful of loot. I have never felt so much like a goblin.",
+    "{money} from a single sale! I rattled as I walked away, and walked away slowly, so folk would hear.",
+}
+
+---------------------------------------------------------------------------
+-- Quests (counted, not written up one by one)
+---------------------------------------------------------------------------
+
+-- Milestones in quests completed. {quest} is the quest's title, in quotes.
+F.questMilestone = {
+    [1] = {
+        "My very first task in these pages: {quest}. Done, and done well, or at any rate done.",
+        "I completed {quest}, the first of what I suspect will be very many errands.",
+    },
+    [10] = {
+        "With {quest} I had finished ten tasks. I have begun to recognize the look of a person who wants ten of something.",
+    },
+    [25] = {
+        "Five and twenty tasks done, the latest being {quest}. I have collected more bear parts than any honest person should.",
+    },
+    [50] = {
+        "Fifty tasks completed, the fiftieth being {quest}. I can no longer pass a yellow exclamation mark without stopping.",
+    },
+    [100] = {
+        "One hundred tasks! {quest} was the hundredth. I have now killed ten of nearly everything.",
+    },
+    [250] = {
+        "Two hundred and fifty tasks, ending with {quest}. The questgivers of Azeroth have learned my name, and some have learned to hide.",
+    },
+    [500] = {
+        "Five hundred tasks completed. {quest} was the five hundredth, and no easier than the first.",
+    },
+    [750] = {
+        "Seven hundred and fifty tasks. I finished {quest} and realized I no longer read what the quests say. I simply know.",
+    },
+    [1000] = {
+        "One thousand tasks! {quest} was the thousandth. Somewhere a bard is composing a very long and very dull ballad about me.",
+    },
+}
+
+-- Picking up a quest with the log already full.
+F.questLogFull = {
+    "My quest log was full: twenty tasks, all urgent, none begun. I felt very important.",
+    "I could carry no more tasks. Twenty folk were waiting on me, and I was picking flowers.",
+    "My quest log was filled to bursting. I shall have to abandon something, or someone.",
+}
+
+-- Added to the chapter's closing. {done} {Done} {taken} {Taken}
+F.questDay = {
+    -- Ten or more quests finished in one sitting.
+    busy = {
+        "{Done} tasks completed in one sitting. I have run so many errands I could open a shop.",
+        "I finished {done} tasks, was thanked {done} times, and was paid chiefly in green boots.",
+        "{Done} tasks done! Half of Azeroth owes me a favor, and the other half is about to ask one.",
+    },
+    -- Picked up far more than were finished.
+    hoarder = {
+        "I took up {taken} tasks and finished but {done}. The rest I shall surely get to. Surely.",
+        "{Taken} new tasks, {done} finished. My quest log is less a list than a wish.",
     },
 }
 

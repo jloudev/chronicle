@@ -117,6 +117,8 @@ with real time, in-game time, zone, subzone and your level.
 | New mounts and pets | Uses the mount/pet journal or companion spellbook if the client has one. Otherwise falls back to spotting a mount or companion-pet *item* arriving in your bags. |
 | First time grouping with someone | `GROUP_ROSTER_UPDATE`, once per player, people who join together are written up as one entry |
 | Professions | `CHAT_MSG_SKILL`: learning a profession, and reaching 75, 150, 225 and 300 (weapon skills are ignored) |
+| Quests | `QUEST_TURNED_IN` and `QUEST_ACCEPTED`: counted per chapter, with an entry at your 1st, 10th, 25th, 50th, 100th, 250th, 500th, 750th and 1000th quest, and when your quest log fills up |
+| Merchants | `MERCHANT_SHOW` / `MERCHANT_CLOSED`: what each visit earned or cost, and what you paid in repairs; a record sale of 5 gold or more gets its own entry |
 | Your own notes | `/diary <text>` |
 
 ### It remembers, and it knows who you are
@@ -164,7 +166,16 @@ entries call back to earlier ones:
   and 100th arrival.
 - **Gold:** your first 10, 100 and 1000 gold (*"I could at last afford a proper steed, or a great many
   cheeses. I thought long on the cheeses."*), and each chapter's closing notes what you gained or lost:
-  *"I ended the day 65 gold the poorer. The repair bills alone were a scandal."*
+  *"I ended the day 65 gold the poorer. The repair bills alone were a scandal."* It also notices a big
+  repair bill (*"Dying is free; it is the armor that costeth."*), a good day selling to merchants, a
+  record-breaking sale, and ending a session nearly broke (*"My purse was empty enough to echo."*).
+- **Quests:** quests are counted rather than written up one at a time (there are hundreds). The tally shows
+  how many you finished, your milestone quests are named (*"Fifty tasks completed, the fiftieth being
+  'Wolves Across the Border.' I can no longer pass a yellow exclamation mark without stopping."*), a full
+  quest log gets a remark, and so does a busy day (*"Twelve tasks completed in one sitting. I have run so many
+  errands I could open a shop."*) or picking up far more than you finish (*"My quest log is less a list
+  than a wish."*). Quests finished before you installed Chronicle are counted too, so the milestones are
+  real. Do 200 of them and you may become *the Dutiful*.
 - **Reunions:** grouping again with someone you haven't seen in two weeks or more: *"A reunion! Bob and I
   traveled together once more, as though no time had passed. Much time had passed."*
 - **Your own words:** the last `/diary` line of a chapter is quoted back in its closing:
