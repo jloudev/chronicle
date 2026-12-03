@@ -264,6 +264,90 @@ local function OrdinalLevel(n)
 end
 
 ---------------------------------------------------------------------------
+-- Memory: what has happened so far, so entries can call back to it
+---------------------------------------------------------------------------
+
+local Flavour = ns.Flavour
+
+local STREAK_SECONDS = 600
+
+function Narrator.NewContext()
+    return { deaths = 0, killers = {}, lastDeath = nil, epics = 0, zones = 0, n = 0, asides = {} }
+end
+
+-- Record an entry in the running memory (call after narrating it).
+function Narrator.Advance(ctx, entry)
+    local d = entry.data or {}
+    ctx.n = ctx.n + 1
+    if entry.type == "death" then
+        ctx.deaths = ctx.deaths + 1
+        if d.killer then ctx.killers[d.killer] = (ctx.killers[d.killer] or 0) + 1 end
+        ctx.lastDeath = entry.time
+    elseif entry.type == "loot" and (d.quality or 0) >= 4 then
+        ctx.epics = ctx.epics + 1
+    elseif entry.type == "zone" then
+        ctx.zones = ctx.zones + 1
+    end
+end
+
+-- The memory as it stood just before `entry` (or after everything, if it isn't found).
+function Narrator.ContextBefore(entry)
+    local ctx = Narrator.NewContext()
+    local c = Chronicle.char
+    for _, ch in ipairs((c and c.chapters) or {}) do
+        for _, e in ipairs(ch.entries or {}) do
+            if e == entry then return ctx end
+            Narrator.Advance(ctx, e)
+        end
+    end
+    return ctx
+end
+
+local function Ordinal(n)
+    return Flavour.ordinals[n] or (n .. DaySuffix(n))
+end
+
+-- An aside from `pool`, for roughly `chance` (0..1) of entries, chosen by the
+-- entry itself so it reads the same every time. The same aside is never
+-- used twice within a few entries, so a running joke doesn't become a tic.
+local ASIDE_GAP = 6
+
+local function Aside(ctx, pool, seed, chance)
+    if not pool or #pool == 0 then return nil end
+    local roll = (math.floor(seed / 3) * 7919) % 100
+    if roll >= chance * 100 then return nil end
+    local line = Pick(pool, math.floor(seed / 11))
+    local last = ctx.asides[line]
+    if last and ctx.n - last < ASIDE_GAP then return nil end
+    ctx.asides[line] = ctx.n
+    return line
+end
+
+-- Like Pick, but never the same line from `list` twice running.
+local function PickFresh(ctx, list, seed)
+    if not list or #list == 0 then return "" end
+    local idx = (math.floor(seed) % #list) + 1
+    ctx.lastPick = ctx.lastPick or {}
+    if #list > 1 and ctx.lastPick[list] == idx then idx = (idx % #list) + 1 end
+    ctx.lastPick[list] = idx
+    return list[idx]
+end
+
+local NUMBER_WORDS = {
+    [10] = "ten", [20] = "twenty", [30] = "thirty", [40] = "forty", [50] = "fifty",
+    [60] = "sixty", [70] = "seventy", [80] = "eighty", [90] = "ninety", [100] = "a hundred",
+}
+
+local function Join(...)
+    local parts = {}
+    for i = 1, select("#", ...) do
+        local s = select(i, ...)
+        if s and s ~= "" then parts[#parts + 1] = s end
+    end
+    return table.concat(parts, " ")
+end
+
+---------------------------------------------------------------------------
 -- Narrate one entry
 ---------------------------------------------------------------------------
 
@@ -283,7 +367,60 @@ local function EntryHour(entry, hour)
     if entry.gameTime then return tonumber(entry.gameTime:match("^(%d+)")) end
 end
 
-function Narrator.Narrate(entry, hour)
+local function CharTokens()
+    local c = Chronicle.char or {}
+    return c.classFile, c.raceFile
+end
+
+local function NarrateDeath(entry, d, v, seed, ctx)
+    local classFile, raceFile = CharTokens()
+    local count = ctx.deaths + 1
+    local base
+
+    if d.environment and T.deathEnv[d.environment] then
+        base = Fill(PickFresh(ctx, T.deathEnv[d.environment], seed), v)
+    elseif d.killer then
+        v.killer = d.killer
+        local times = (ctx.killers[d.killer] or 0) + 1
+        v.nth = Ordinal(times)
+        local tier = (times >= 5 and 5) or (times >= 3 and 3) or (times == 2 and 2) or nil
+        base = Fill(PickFresh(ctx, tier and Flavour.nemesis[tier] or T.deathKiller, seed), v)
+    else
+        base = Fill(PickFresh(ctx, T.deathUnknown, seed), v)
+    end
+
+    local prefix
+    if ctx.lastDeath and entry.time and entry.time - ctx.lastDeath <= STREAK_SECONDS then
+        prefix = (PickFresh(ctx, Flavour.deathStreak, seed):gsub("%s+$", ""))
+    end
+
+    local suffix = Flavour.deathMilestone[count]
+        or Aside(ctx, Flavour.classDeath[classFile or ""], seed, 0.3)
+        or Aside(ctx, Flavour.raceDeath[raceFile or ""], seed + 5, 0.25)
+    return Join(prefix, base, suffix)
+end
+
+local function NarrateLevel(entry, d, v, seed, ctx)
+    local classFile = CharTokens()
+    local lvl = tonumber(d.level or entry.level) or 0
+    v.level = lvl
+    v.ord = OrdinalLevel(lvl)
+    if lvl >= MaxLevel() then
+        return Fill(PickFresh(ctx, T.levelMax, seed), v)
+    end
+    local base
+    if lvl > 0 and lvl % 10 == 0 then
+        base = Fill(PickFresh(ctx, T.levelMilestone, seed), v)
+    else
+        base = Fill(PickFresh(ctx, T.level, seed), v)
+    end
+    local suffix = Flavour.levelMoments[lvl]
+        or Aside(ctx, Flavour.classLevel[classFile or ""], seed, 0.4)
+    return Join(base, suffix)
+end
+
+function Narrator.Narrate(entry, hour, ctx)
+    ctx = ctx or Narrator.NewContext()
     local d = entry.data or {}
     local t = entry.type
     local v = BaseVars(entry, EntryHour(entry, hour))
@@ -291,27 +428,23 @@ function Narrator.Narrate(entry, hour)
 
     if t == "zone" then
         v.zone = d.zone or v.zone
-        return Fill(Pick(T.zone, seed), v)
+        v.place = entry.subzone or "the border"
+        local base = Fill(PickFresh(ctx, T.zone, seed), v)
+        local n = ctx.zones + 1
+        local suffix
+        if n % 10 == 0 then
+            suffix = Fill(Flavour.zoneMilestone, { n = NUMBER_WORDS[n] or n })
+        else
+            local _, raceFile = CharTokens()
+            suffix = Aside(ctx, Flavour.raceZone[raceFile or ""], seed, 0.2)
+        end
+        return Join(base, suffix)
 
     elseif t == "level" then
-        local lvl = tonumber(d.level or entry.level) or 0
-        v.level = lvl
-        v.ord = OrdinalLevel(lvl)
-        if lvl >= MaxLevel() then
-            return Fill(Pick(T.levelMax, seed), v)
-        elseif lvl > 0 and lvl % 10 == 0 then
-            return Fill(Pick(T.levelMilestone, seed), v)
-        end
-        return Fill(Pick(T.level, seed), v)
+        return NarrateLevel(entry, d, v, seed, ctx)
 
     elseif t == "death" then
-        if d.environment and T.deathEnv[d.environment] then
-            return Fill(Pick(T.deathEnv[d.environment], seed), v)
-        elseif d.killer then
-            v.killer = d.killer
-            return Fill(Pick(T.deathKiller, seed), v)
-        end
-        return Fill(Pick(T.deathUnknown, seed), v)
+        return NarrateDeath(entry, d, v, seed, ctx)
 
     elseif t == "loot" then
         v.item = InkItem(d.itemName, d.quality)
@@ -319,37 +452,41 @@ function Narrator.Narrate(entry, hour)
             v.item = d.quantity .. " of " .. v.item
         end
         if (d.quality or 0) >= 4 then
-            return Fill(Pick(T.lootEpic, seed), v)
+            if ctx.epics == 0 then return Fill(PickFresh(ctx, Flavour.firstEpic, seed), v) end
+            return Fill(PickFresh(ctx, T.lootEpic, seed), v)
         end
-        return Fill(Pick(T.loot, seed), v)
+        return Fill(PickFresh(ctx, T.loot, seed), v)
 
     elseif t == "achievement" then
         v.ach = d.name or "a deed most remarkable"
-        return Fill(Pick(T.achievement, seed), v)
+        return Fill(PickFresh(ctx, T.achievement, seed), v)
 
     elseif t == "mount" then
         v.mount = d.name or "a trusty steed"
-        return Fill(Pick(T.mount, seed), v)
+        return Fill(PickFresh(ctx, T.mount, seed), v)
 
     elseif t == "pet" then
         v.pet = d.name or "a small companion"
-        return Fill(Pick(T.pet, seed), v)
+        return Fill(PickFresh(ctx, T.pet, seed), v)
 
     elseif t == "group" then
         v.names = JoinNames(d.names or {})
-        return Fill(Pick(T.group, seed), v)
+        return Fill(PickFresh(ctx, T.group, seed), v)
 
     elseif t == "diary" then
         v.text = d.text or ""
-        return Fill(Pick(T.diary, seed), v)
+        return Fill(PickFresh(ctx, T.diary, seed), v)
     end
 
     return d.text or entry.text or ""
 end
 
 -- Narrate for display, falling back to the text saved at capture time.
-function Narrator.EntryText(entry)
-    local ok, text = pcall(Narrator.Narrate, entry)
+-- Pass the running context when narrating in order; without one, the
+-- memory up to this entry is worked out.
+function Narrator.EntryText(entry, ctx)
+    ctx = ctx or Narrator.ContextBefore(entry)
+    local ok, text = pcall(Narrator.Narrate, entry, nil, ctx)
     if ok and text and text ~= "" then return text end
     return entry.text or ""
 end
@@ -458,7 +595,7 @@ function Narrator.Tally(chapter)
     return tally
 end
 
-function Narrator.ChapterTitle(chapter)
+local function ChapterTheme(chapter)
     local entries = chapter.entries or {}
     local scores, total = {}, 0
     for _, e in ipairs(entries) do
@@ -478,6 +615,12 @@ function Narrator.ChapterTitle(chapter)
     elseif total >= 6 and best / total < 0.35 then
         theme = "mixed"
     end
+    return theme
+end
+
+function Narrator.ChapterTitle(chapter)
+    local entries = chapter.entries or {}
+    local theme = ChapterTheme(chapter)
 
     -- Deterministic pick so a chapter keeps its title between viewings.
     local seed = math.floor((chapter.startTime or 0) / 7)
@@ -493,7 +636,19 @@ local OPENINGS = {
     "I took up my pen and my sword {when}, in {zone}, and not in that order.",
 }
 
+-- The player's own clock (not the game's), for remarks about late nights.
+local function RealHour(t)
+    if not t then return nil end
+    return tonumber(date("%H", t))
+end
+
 function Narrator.ChapterOpening(chapter)
+    local hour = RealHour(chapter.startTime)
+    if hour and hour < 5 then
+        return Pick(Flavour.lateNightOpening, chapter.startTime)
+    elseif hour and hour < 7 then
+        return Pick(Flavour.earlyMorningOpening, chapter.startTime)
+    end
     local first = (chapter.entries or {})[1]
     local v = BaseVars(first or {}, first and EntryHour(first))
     v.zone = (first and first.zone) or TopZone(chapter.entries or {}) or "Azeroth"
@@ -524,4 +679,51 @@ function Narrator.TallyLine(chapter)
     end
     if #parts == 0 then return nil end
     return table.concat(parts, ", ")
+end
+
+-- A closing line for a finished chapter, or nil while it's still being written.
+function Narrator.ChapterEpilogue(chapter, isCurrent)
+    if isCurrent or not chapter.endTime then return nil end
+    local tally = Narrator.Tally(chapter)
+    local hour = RealHour(chapter.endTime)
+    local pool
+    if hour and hour >= 1 and hour < 6 then
+        pool = Flavour.epilogue.lateNight
+    else
+        pool = Flavour.epilogue[ChapterTheme(chapter)] or Flavour.epilogue.mixed
+    end
+    local levels = tally.level or 0
+    return Fill(Pick(pool, chapter.endTime), {
+        deaths = tally.death or 0,
+        levels = levels,
+        levelsS = levels == 1 and "" or "s",
+    })
+end
+
+-- The hero's epithet, earned from the whole journal ("the Oft-Slain").
+-- /chronicle epithet sets one by hand, or "none" for no epithet.
+function Narrator.Epithet()
+    local settings = ChronicleDB and ChronicleDB.settings
+    if settings and settings.epithet then
+        if settings.epithet == "none" then return nil end
+        return settings.epithet
+    end
+    local stats = { death = 0, loot = 0, zone = 0, group = 0, diary = 0, level = 0 }
+    local c = Chronicle.char
+    local entries = 0
+    for _, ch in ipairs((c and c.chapters) or {}) do
+        for _, e in ipairs(ch.entries or {}) do
+            entries = entries + 1
+            if stats[e.type] then stats[e.type] = stats[e.type] + 1 end
+            if e.type == "level" and (tonumber(e.data and e.data.level) or 0) >= MaxLevel() then
+                stats.maxLevel = true
+            end
+        end
+    end
+    if entries == 0 then return nil end
+    if (Chronicle.SafeCall(UnitLevel, "player") or 0) >= MaxLevel() then stats.maxLevel = true end
+    for _, rule in ipairs(Flavour.epithets) do
+        local ok, fits = pcall(rule.test, stats)
+        if ok and fits then return rule.title end
+    end
 end

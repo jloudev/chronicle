@@ -1,0 +1,234 @@
+-- Chronicle: Flavour
+-- The personal touches: class and race asides, running jokes (nemeses,
+-- death streaks, milestones), late-night remarks, chapter epilogues and the
+-- epithets the hero earns. All first person, all olde English.
+--
+-- Placeholders as in Narrator.lua, plus {n} (a count), {nth} ("third"),
+-- {deaths} {levels} {loot} {zones} {groups}.
+--
+-- Want to add a joke? Add a line to any list. Lines are chosen per entry,
+-- so the same moment always reads the same way.
+
+local ADDON_NAME, ns = ...
+
+local F = {}
+ns.Flavour = F
+
+---------------------------------------------------------------------------
+-- Class asides (keys are the game's class tokens)
+---------------------------------------------------------------------------
+
+F.classLevel = {
+    WARRIOR = {
+        "I celebrated by hitting something. Then I hit it again, to be sure.",
+        "My rage, for once, was entirely joyful.",
+    },
+    MAGE = {
+        "I conjured a celebratory loaf, and a little water to wash it down.",
+        "I marked the day by turning a passing sheep into a slightly different sheep.",
+    },
+    ROGUE = {
+        "I celebrated quietly, in the shadows, as is our way. Also I picked a pocket.",
+        "None saw me celebrate. That is rather the point.",
+    },
+    HUNTER = {
+        "My pet seemed prouder of it than I, and asked to be fed in honour of the occasion.",
+        "I loosed one arrow skyward in triumph and lost it at once.",
+    },
+    PRIEST = {
+        "I offered a small prayer of thanks, and a larger one concerning my repair bill.",
+        "I healed myself out of sheer habit, though nothing ailed me.",
+    },
+    PALADIN = {
+        "The Light, I am certain, was very proud. It shone on me rather smugly.",
+        "I blessed everyone within reach. Some of them had not asked.",
+    },
+    WARLOCK = {
+        "My imp demanded a share of the credit. I gave it none.",
+        "Somewhere, a demon updated its ledger of my soul. The terms are unchanged.",
+    },
+    DRUID = {
+        "I celebrated in every shape I possess, one after another.",
+        "I took the form of a bear to dance, as bears dance better.",
+    },
+    SHAMAN = {
+        "The elements rumbled their approval. Or else it was my stomach.",
+        "I set down a totem in honour of the day and, as ever, forgot to pick it up.",
+    },
+}
+
+F.classDeath = {
+    WARRIOR = { "In fairness, I had charged in first. I always charge in first." },
+    MAGE = { "I had meant to cast Frost Nova. I cast nothing at all, and with great conviction." },
+    ROGUE = { "Vanish, it transpires, doth not make one invisible to death." },
+    HUNTER = { "My pet looked on, wounded more in pride than in body." },
+    PRIEST = { "I healed every soul in the land save, somehow, mine own." },
+    PALADIN = { "I had my divine shield ready. I simply forgot to raise it." },
+    WARLOCK = { "My demon sniggered. I heard it plainly." },
+    DRUID = { "I was a bear, then a cat, then a corpse." },
+    SHAMAN = { "The spirits had counselled against it. I did not listen to the spirits." },
+}
+
+---------------------------------------------------------------------------
+-- Race asides (keys are the game's race tokens; Scourge is the Undead)
+---------------------------------------------------------------------------
+
+F.raceDeath = {
+    Scourge = { "Being already dead once, I found the experience less novel than most." },
+    Gnome = { "Being but three feet tall, I had at least the shortest distance to fall." },
+    Dwarf = { "My beard, thank the Titans, came through unharmed." },
+    Tauren = { "The bigger they are, as the saying goes. I am very big." },
+    NightElf = { "Ten thousand years of life, and this is how I spend them." },
+    Orc = { "An orc doth not weep. An orc doth, however, sulk." },
+    Troll = { "I shall regenerate from this, given time and a strong drink." },
+    Human = { "Stormwind shall hear none of this." },
+}
+
+F.raceZone = {
+    Gnome = { "Nobody here, I noted, had built anything with sufficient cogs." },
+    Dwarf = { "I judged the local ale before I judged anything else." },
+    NightElf = { "The trees here were very young. Practically saplings. Mere centuries." },
+    Scourge = { "The locals regarded me with that look the living reserve for us." },
+    Tauren = { "I ducked under the first doorway. Then the second." },
+}
+
+---------------------------------------------------------------------------
+-- Classic-era level moments
+---------------------------------------------------------------------------
+
+F.levelMoments = {
+    [10] = "My first talent point! I spent it at once, and very likely unwisely.",
+    [20] = "At the twentieth level the land seemed a little less eager to kill me. Only a little.",
+    [30] = "Thirty levels. I have begun to give advice to those of lower level, unasked.",
+    [40] = "The fortieth level: at last I might learn to ride, if only I had the gold. I had not the gold.",
+    [50] = "Fifty levels. The end of the road is in sight, and so, regrettably, is Un'Goro Crater.",
+}
+
+---------------------------------------------------------------------------
+-- Running jokes
+---------------------------------------------------------------------------
+
+-- Slain by the same foe more than once. {nth} is "second", "third"...
+F.nemesis = {
+    [2] = {
+        "{killer} again! We are become old acquaintances, {killer} and I.",
+        "Slain once more by {killer}. I had hoped never to write that name twice.",
+    },
+    [3] = {
+        "{killer} slew me for the {nth} time. I begin to suspect a grudge.",
+        "The {nth} time {killer} hath bested me. I have started to learn its habits; it hath clearly learnt mine.",
+    },
+    [5] = {
+        "Slain by {killer}. Naturally. I have begun to set a place for {killer} at supper.",
+        "{killer}, for the {nth} time. Our feud shall be sung of one day, though not kindly to me.",
+        "{killer} and I met again, as we seemingly must. The outcome was as ever.",
+    },
+}
+
+-- Died again within ten minutes of the last death.
+F.deathStreak = {
+    "Scarcely had the spirit healer bid me farewell than I returned to her. ",
+    "Twice within the hour! ",
+    "I had barely found my corpse before I needed another. ",
+}
+
+-- Total deaths reached a round number.
+F.deathMilestone = {
+    [10] = "That maketh ten deaths in all. The spirit healer hath begun to call me by name.",
+    [25] = "Five and twenty deaths. I am told there is a discount after thirty.",
+    [50] = "My fiftieth death. I have composed a short speech for the spirit healer; she was unmoved.",
+    [100] = "One hundred deaths. I am less an adventurer than a recurring event.",
+}
+
+-- The first purple item ever.
+F.firstEpic = {
+    "My very first purple treasure: {item}! I held it up to the light for an unseemly length of time.",
+}
+
+-- Every tenth new land.
+F.zoneMilestone = "That maketh {n} lands I have walked. My boots wish it were fewer."
+-- ({n} is spelled out: "ten", "twenty"...)
+
+---------------------------------------------------------------------------
+-- The real-world clock (the player's own time, not the game's)
+---------------------------------------------------------------------------
+
+F.lateNightOpening = {
+    "Sleep being for lesser folk, I took up the road in the small hours.",
+    "The candle was low and the hour indecent, yet I set forth.",
+    "Long past any honest bedtime, I opened this book once more.",
+}
+
+F.earlyMorningOpening = {
+    "I rose before the sun, which is to say before good sense, and set forth.",
+}
+
+---------------------------------------------------------------------------
+-- Chapter epilogues (only for finished chapters)
+---------------------------------------------------------------------------
+
+F.epilogue = {
+    death = {
+        "And so ended a day upon which I died {deaths} times. I regret nothing, save all of it.",
+        "I closed my eyes that night, and was glad it was for sleep alone.",
+    },
+    level = {
+        "I lay down that night {levels} level{levelsS} mightier, and no wiser.",
+        "I went to bed taller in spirit, if not in stature.",
+    },
+    loot = {
+        "I counted my treasures by candlelight. Then I counted them again.",
+        "My packs were heavy and my heart was light.",
+    },
+    zone = {
+        "My boots were worn, and my map more so.",
+        "I fell asleep with the shape of new lands still behind my eyes.",
+    },
+    group = {
+        "I went to my rest with new names in my book, and, I hope, none of them cross with me.",
+    },
+    collect = {
+        "I bade my new companion goodnight. It did not reply, but I felt it understood.",
+    },
+    achievement = {
+        "I polished my new honours before bed. They did not need it.",
+    },
+    diary = {
+        "I had more to say than to do, it seemeth. So be it.",
+    },
+    mixed = {
+        "A day of every sort of thing. I shall sleep well.",
+        "And that was the day. Not a quiet one.",
+    },
+    quiet = {
+        "Not every day need be a saga.",
+    },
+    lateNight = {
+        "I put down my pen as the sky began to pale. Sleep, I am told, is a thing other people do.",
+    },
+}
+
+---------------------------------------------------------------------------
+-- Epithets: earned from how the hero actually plays (all chapters)
+---------------------------------------------------------------------------
+
+-- Checked in order; the first that fits is used.
+F.epithets = {
+    { title = "the Undying (Eventually)", test = function(s) return s.death >= 50 end },
+    { title = "the Oft-Slain", test = function(s) return s.death >= 10 and s.death >= s.loot and s.death >= s.zone end },
+    { title = "the Unbowed", test = function(s) return s.maxLevel and s.death <= 3 end },
+    { title = "the Ascended", test = function(s) return s.maxLevel end },
+    { title = "the Acquisitive", test = function(s) return s.loot >= 8 and s.loot > s.zone and s.loot > s.group end },
+    { title = "the Companionable", test = function(s) return s.group >= 6 and s.group > s.zone end },
+    { title = "the Wanderer", test = function(s) return s.zone >= 8 end },
+    { title = "the Scribbler", test = function(s) return s.diary >= 5 and s.diary > s.death end },
+    { title = "the Unlucky", test = function(s) return s.death >= 5 end },
+    { title = "the Hopeful", test = function() return true end },
+}
+
+-- {nth} words
+F.ordinals = {
+    "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth",
+    "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth",
+    "eighteenth", "nineteenth", "twentieth",
+}
