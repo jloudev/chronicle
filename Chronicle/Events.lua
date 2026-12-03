@@ -244,7 +244,7 @@ local function GetSelfLootPatterns()
     return selfLootPatterns
 end
 
--- Item quality from the link colour, for when the item isn't cached yet.
+-- Item quality from the link color, for when the item isn't cached yet.
 local COLOR_QUALITY = {
     ff9d9d9d = 0, ffffffff = 1, ff1eff00 = 2, ff0070dd = 3,
     ffa335ee = 4, ffff8000 = 5, ffe6cc80 = 6,

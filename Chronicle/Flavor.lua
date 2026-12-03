@@ -1,4 +1,4 @@
--- Chronicle: Flavour
+-- Chronicle: Flavor
 -- The personal touches: class and race asides, running jokes (nemeses,
 -- death streaks, milestones), late-night remarks, chapter epilogues and the
 -- epithets the hero earns. All first person, all olde English.
@@ -12,7 +12,7 @@
 local ADDON_NAME, ns = ...
 
 local F = {}
-ns.Flavour = F
+ns.Flavor = F
 
 ---------------------------------------------------------------------------
 -- Class asides (keys are the game's class tokens)
@@ -32,7 +32,7 @@ F.classLevel = {
         "None saw me celebrate. That is rather the point.",
     },
     HUNTER = {
-        "My pet seemed prouder of it than I, and asked to be fed in honour of the occasion.",
+        "My pet seemed prouder of it than I, and asked to be fed in honor of the occasion.",
         "I loosed one arrow skyward in triumph and lost it at once.",
     },
     PRIEST = {
@@ -53,7 +53,7 @@ F.classLevel = {
     },
     SHAMAN = {
         "The elements rumbled their approval. Or else it was my stomach.",
-        "I set down a totem in honour of the day and, as ever, forgot to pick it up.",
+        "I set down a totem in honor of the day and, as ever, forgot to pick it up.",
     },
 }
 
@@ -66,7 +66,7 @@ F.classDeath = {
     PALADIN = { "I had my divine shield ready. I simply forgot to raise it." },
     WARLOCK = { "My demon sniggered. I heard it plainly." },
     DRUID = { "I was a bear, then a cat, then a corpse." },
-    SHAMAN = { "The spirits had counselled against it. I did not listen to the spirits." },
+    SHAMAN = { "The spirits had counseled against it. I did not listen to the spirits." },
 }
 
 ---------------------------------------------------------------------------
@@ -116,7 +116,7 @@ F.nemesis = {
     },
     [3] = {
         "{killer} slew me for the {nth} time. I begin to suspect a grudge.",
-        "The {nth} time {killer} hath bested me. I have started to learn its habits; it hath clearly learnt mine.",
+        "The {nth} time {killer} hath bested me. I have started to learn its habits; it hath clearly learned mine.",
     },
     [5] = {
         "Slain by {killer}. Naturally. I have begun to set a place for {killer} at supper.",
@@ -191,7 +191,7 @@ F.epilogue = {
         "I bade my new companion goodnight. It did not reply, but I felt it understood.",
     },
     achievement = {
-        "I polished my new honours before bed. They did not need it.",
+        "I polished my new honors before bed. They did not need it.",
     },
     diary = {
         "I had more to say than to do, it seemeth. So be it.",

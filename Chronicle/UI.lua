@@ -322,12 +322,12 @@ local function GoToLatest()
 end
 
 local function AddBookArt(f, texCoords)
-    -- Plain parchment colour underneath, in case the texture fails to load.
+    -- Plain parchment color underneath, in case the texture fails to load.
     local fallback = f:CreateTexture(nil, "BACKGROUND", nil, -8)
     fallback:SetAllPoints()
     SetColor(fallback, 0.85, 0.75, 0.55)
 
-    -- The aged book: leather cover, ragged burnt pages, stains, spine.
+    -- The aged book: leather cover, ragged burned pages, stains, spine.
     local art = f:CreateTexture(nil, "BACKGROUND", nil, -7)
     art:SetAllPoints()
     art:SetTexture(BOOK_TEXTURE)
@@ -443,7 +443,7 @@ end
 -- stored in ChronicleDB.exports, which the game writes to disk on logout.
 ---------------------------------------------------------------------------
 
--- Strip colour codes and link escapes for plain text.
+-- Strip color codes and link escapes for plain text.
 local function PlainText(s)
     s = s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
     s = s:gsub("|H.-|h(.-)|h", "%1")

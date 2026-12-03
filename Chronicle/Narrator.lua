@@ -40,7 +40,7 @@ local function WhenPhrase(hour)
     if type(hour) ~= "number" then return "upon a day" end
     if hour >= 5 and hour < 8 then return "at cock-crow" end
     if hour >= 8 and hour < 12 then return "in the forenoon" end
-    if hour >= 12 and hour < 17 then return "whilst the sun stood high" end
+    if hour >= 12 and hour < 17 then return "while the sun stood high" end
     if hour >= 17 and hour < 21 then return "at eventide" end
     return "in the dead of night"
 end
@@ -91,7 +91,7 @@ function Narrator.OldDate(t)
     return date("%A", t) .. ", the " .. day .. DaySuffix(day) .. " day of " .. date("%B", t) .. ", " .. date("%Y", t)
 end
 
--- Darker versions of the item quality colours, readable on parchment.
+-- Darker versions of the item quality colors, readable on parchment.
 local QUALITY_INK = {
     [3] = "ff1a4f9c", -- rare
     [4] = "ff6a1b9a", -- epic
@@ -131,11 +131,11 @@ end
 local T = {}
 
 T.zone = {
-    "{When} I did set foot in {zone} for the very first time. It smelt of adventure, and faintly of murlocs.",
+    "{When} I did set foot in {zone} for the very first time. It smelled of adventure, and faintly of murlocs.",
     "The road brought me unto {zone}, a land I had never beheld. I said as much aloud, though none were there to hear it.",
     "I came into {zone}, squinting at my map as though it owed me coin.",
     "New lands! {zone} lay before me {when}, full of promise and of most ill-tempered beasts.",
-    "{When} I crossed into {zone}. The folk thereabouts held no feast in mine honour. Most discourteous.",
+    "{When} I crossed into {zone}. The folk thereabouts held no feast in mine honor. Most discourteous.",
     "Mine first steps in {zone}. I marked well where the flight master kept his roost, should I have need to flee.",
     "I wandered into {zone} {when} and resolved, then and there, that here my tale would grow more wondrous.",
     "Somewhere nigh {place} I perceived that I stood now in {zone}. A fresh page for a fresh land.",
@@ -146,7 +146,7 @@ T.level = {
     "The {ord} level! I felt me a little taller, a little stronger, and a great deal poorer once the trainer had his due.",
     "A golden light, a chime most triumphant: I was become of the {ord} level. The wolves nearby were unmoved.",
     "In {zone} I grew unto the {ord} level. {place} shall ever be remembered as the place where it befell.",
-    "With a flash of light I reached the {ord} level. My packs were yet full of grey rubbish, but my spirits were high.",
+    "With a flash of light I reached the {ord} level. My packs were yet full of gray rubbish, but my spirits were high.",
     "The {ord} level, attained {when}. I marked the occasion with a brief and most dignified dance.",
 }
 
@@ -165,7 +165,7 @@ T.levelMax = {
 T.deathKiller = {
     "{When} I was slain by {killer} in {place}. A lesson, chiefly for the spirit healer.",
     "{killer} did put a most sudden end to my designs in {zone}. The long walk back from the graveyard gave me much to ponder.",
-    "I fell to {killer}. In fairness, {killer} had plainly been practising.",
+    "I fell to {killer}. In fairness, {killer} had plainly been practicing.",
     "I was laid low by {killer} near {place}. When I tell this tale hereafter, I shall tell it otherwise. Much otherwise.",
     "{When} {killer} taught me a sharp lesson in humility. I took the lesson lying down, being dead.",
     "{killer} and I fell to disputing in {zone}. {killer} carried the argument.",
@@ -173,7 +173,7 @@ T.deathKiller = {
 
 T.deathEnv = {
     Falling = {
-        "I learnt {when} that the ground in {zone} is every bit as hard as it looketh.",
+        "I learned {when} that the ground in {zone} is every bit as hard as it looketh.",
         "A short cliff, a long fall. I perished in {place}, vanquished by the very earth.",
         "I essayed to take the scenic road down. The scenery won.",
     },
@@ -186,7 +186,7 @@ T.deathEnv = {
     },
     Fire = {
         "I stood in the fire. Verily, we all knew this day would come.",
-        "{When} I learnt that fire is hot. Let it be recorded at {place}.",
+        "{When} I learned that fire is hot. Let it be recorded at {place}.",
     },
     Lava = {
         "I mistook the molten rock for a warm bath. It was no warm bath.",
@@ -209,7 +209,7 @@ T.loot = {
     "{When} I came upon {item}. I turned it over, admired it, and showed it to all who stood nearby.",
     "Fortune smiled on me in {place}: {item} fell into my pack.",
     "From the spoils of {zone} I prised {item}. A rare find, and well I knew it.",
-    "Amongst the usual linen and wolf meat lay {item}. I held a small and private celebration.",
+    "Among the usual linen and wolf meat lay {item}. I held a small and private celebration.",
     "{item}! I looked twice to be certain mine eyes did not deceive me.",
     "{When} {zone} gave up a treasure unto me: {item}. I let on that I had planned it all along.",
 }
@@ -221,9 +221,9 @@ T.lootEpic = {
 }
 
 T.achievement = {
-    "{When} I earned the honour \"{ach}\". A bright banner, a modest fanfare, and a most immodest grin.",
+    "{When} I earned the honor \"{ach}\". A bright banner, a modest fanfare, and a most immodest grin.",
     "\"{ach}\": done. I have added it to the list of things to mention in passing, often.",
-    "An honour won in {zone}: \"{ach}\". The heavens took note.",
+    "An honor won in {zone}: \"{ach}\". The heavens took note.",
     "I earned \"{ach}\". Not every hero is given a banner, but I was.",
 }
 
@@ -241,10 +241,10 @@ T.pet = {
 
 T.group = {
     "{When} I joined company with {names} for the first time. Our greetings were brief; the pulling of foes was not.",
-    "In {zone} I fell in with {names}. New names for my book of fellow travellers.",
+    "In {zone} I fell in with {names}. New names for my book of fellow travelers.",
     "Upon the road I met {names}. Strangers became allies, at least until the spoils were divided.",
     "{names} and I shared a company for the first time. Of who pulled the extra foe, I shall say nothing.",
-    "For the first time I travelled with {names}. I strove to make a good impression and mostly did.",
+    "For the first time I traveled with {names}. I strove to make a good impression and mostly did.",
 }
 
 T.diary = {
@@ -267,7 +267,7 @@ end
 -- Memory: what has happened so far, so entries can call back to it
 ---------------------------------------------------------------------------
 
-local Flavour = ns.Flavour
+local Flavor = ns.Flavor
 
 local STREAK_SECONDS = 600
 
@@ -304,7 +304,7 @@ function Narrator.ContextBefore(entry)
 end
 
 local function Ordinal(n)
-    return Flavour.ordinals[n] or (n .. DaySuffix(n))
+    return Flavor.ordinals[n] or (n .. DaySuffix(n))
 end
 
 -- An aside from `pool`, for roughly `chance` (0..1) of entries, chosen by the
@@ -384,19 +384,19 @@ local function NarrateDeath(entry, d, v, seed, ctx)
         local times = (ctx.killers[d.killer] or 0) + 1
         v.nth = Ordinal(times)
         local tier = (times >= 5 and 5) or (times >= 3 and 3) or (times == 2 and 2) or nil
-        base = Fill(PickFresh(ctx, tier and Flavour.nemesis[tier] or T.deathKiller, seed), v)
+        base = Fill(PickFresh(ctx, tier and Flavor.nemesis[tier] or T.deathKiller, seed), v)
     else
         base = Fill(PickFresh(ctx, T.deathUnknown, seed), v)
     end
 
     local prefix
     if ctx.lastDeath and entry.time and entry.time - ctx.lastDeath <= STREAK_SECONDS then
-        prefix = (PickFresh(ctx, Flavour.deathStreak, seed):gsub("%s+$", ""))
+        prefix = (PickFresh(ctx, Flavor.deathStreak, seed):gsub("%s+$", ""))
     end
 
-    local suffix = Flavour.deathMilestone[count]
-        or Aside(ctx, Flavour.classDeath[classFile or ""], seed, 0.3)
-        or Aside(ctx, Flavour.raceDeath[raceFile or ""], seed + 5, 0.25)
+    local suffix = Flavor.deathMilestone[count]
+        or Aside(ctx, Flavor.classDeath[classFile or ""], seed, 0.3)
+        or Aside(ctx, Flavor.raceDeath[raceFile or ""], seed + 5, 0.25)
     return Join(prefix, base, suffix)
 end
 
@@ -414,8 +414,8 @@ local function NarrateLevel(entry, d, v, seed, ctx)
     else
         base = Fill(PickFresh(ctx, T.level, seed), v)
     end
-    local suffix = Flavour.levelMoments[lvl]
-        or Aside(ctx, Flavour.classLevel[classFile or ""], seed, 0.4)
+    local suffix = Flavor.levelMoments[lvl]
+        or Aside(ctx, Flavor.classLevel[classFile or ""], seed, 0.4)
     return Join(base, suffix)
 end
 
@@ -433,10 +433,10 @@ function Narrator.Narrate(entry, hour, ctx)
         local n = ctx.zones + 1
         local suffix
         if n % 10 == 0 then
-            suffix = Fill(Flavour.zoneMilestone, { n = NUMBER_WORDS[n] or n })
+            suffix = Fill(Flavor.zoneMilestone, { n = NUMBER_WORDS[n] or n })
         else
             local _, raceFile = CharTokens()
-            suffix = Aside(ctx, Flavour.raceZone[raceFile or ""], seed, 0.2)
+            suffix = Aside(ctx, Flavor.raceZone[raceFile or ""], seed, 0.2)
         end
         return Join(base, suffix)
 
@@ -452,7 +452,7 @@ function Narrator.Narrate(entry, hour, ctx)
             v.item = d.quantity .. " of " .. v.item
         end
         if (d.quality or 0) >= 4 then
-            if ctx.epics == 0 then return Fill(PickFresh(ctx, Flavour.firstEpic, seed), v) end
+            if ctx.epics == 0 then return Fill(PickFresh(ctx, Flavor.firstEpic, seed), v) end
             return Fill(PickFresh(ctx, T.lootEpic, seed), v)
         end
         return Fill(PickFresh(ctx, T.loot, seed), v)
@@ -526,7 +526,7 @@ local TITLES = {
     },
     loot = {
         "The Treasures of {zone}",
-        "Fortune Favoureth the Greedy",
+        "Fortune Favoreth the Greedy",
         "Wherein My Packs Grew Heavy",
         "Of Glittering Things and Where I Found Them",
         "A Most Profitable Day",
@@ -534,7 +534,7 @@ local TITLES = {
     zone = {
         "The Wandering Days",
         "Far From Home",
-        "Of Roads Less Travelled",
+        "Of Roads Less Traveled",
         "Wherein I Unfolded Many Maps",
         "Whither the Road Led Me",
     },
@@ -645,9 +645,9 @@ end
 function Narrator.ChapterOpening(chapter)
     local hour = RealHour(chapter.startTime)
     if hour and hour < 5 then
-        return Pick(Flavour.lateNightOpening, chapter.startTime)
+        return Pick(Flavor.lateNightOpening, chapter.startTime)
     elseif hour and hour < 7 then
-        return Pick(Flavour.earlyMorningOpening, chapter.startTime)
+        return Pick(Flavor.earlyMorningOpening, chapter.startTime)
     end
     local first = (chapter.entries or {})[1]
     local v = BaseVars(first or {}, first and EntryHour(first))
@@ -659,7 +659,7 @@ local TALLY_ORDER = {
     { "zone", "new land", "new lands" },
     { "level", "level gained", "levels gained" },
     { "loot", "treasure", "treasures" },
-    { "achievement", "honour", "honours" },
+    { "achievement", "honor", "honors" },
     { "mount", "steed", "steeds" },
     { "pet", "companion", "companions" },
     { "group", "new fellowship", "new fellowships" },
@@ -688,9 +688,9 @@ function Narrator.ChapterEpilogue(chapter, isCurrent)
     local hour = RealHour(chapter.endTime)
     local pool
     if hour and hour >= 1 and hour < 6 then
-        pool = Flavour.epilogue.lateNight
+        pool = Flavor.epilogue.lateNight
     else
-        pool = Flavour.epilogue[ChapterTheme(chapter)] or Flavour.epilogue.mixed
+        pool = Flavor.epilogue[ChapterTheme(chapter)] or Flavor.epilogue.mixed
     end
     local levels = tally.level or 0
     return Fill(Pick(pool, chapter.endTime), {
@@ -722,7 +722,7 @@ function Narrator.Epithet()
     end
     if entries == 0 then return nil end
     if (Chronicle.SafeCall(UnitLevel, "player") or 0) >= MaxLevel() then stats.maxLevel = true end
-    for _, rule in ipairs(Flavour.epithets) do
+    for _, rule in ipairs(Flavor.epithets) do
         local ok, fits = pcall(rule.test, stats)
         if ok and fits then return rule.title end
     end
