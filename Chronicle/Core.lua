@@ -117,6 +117,9 @@ local function InitChar()
     c.name, c.realm = name, realm
     c.class = Chronicle.CleanString(Chronicle.SafeCall(UnitClass, "player")) or c.class
     c.race = Chronicle.CleanString(Chronicle.SafeCall(UnitRace, "player")) or c.race
+    -- Locale-independent tokens ("MAGE", "Scourge") for class and race flavour.
+    c.classFile = Chronicle.CleanString(select(2, Chronicle.SafeCall(UnitClass, "player"))) or c.classFile
+    c.raceFile = Chronicle.CleanString(select(2, Chronicle.SafeCall(UnitRace, "player"))) or c.raceFile
     c.seenZones = c.seenZones or {}
     c.seenGroupmates = c.seenGroupmates or {}
     c.seenCollect = c.seenCollect or {}
@@ -208,7 +211,7 @@ function Chronicle.AddEntry(entryType, data)
         data = data,
     }
 
-    local ok, text = pcall(ns.Narrator.Narrate, entry, hour)
+    local ok, text = pcall(ns.Narrator.Narrate, entry, hour, ns.Narrator.ContextBefore(entry))
     entry.text = (ok and text) or (data.text or entryType)
 
     table.insert(chapter.entries, entry)
@@ -259,6 +262,7 @@ SlashCmdList["CHRONICLE"] = function(msg)
         Chronicle.Print("/chronicle export - copy the whole book out as plain text")
         Chronicle.Print("/chronicle read - read the book aloud from the open page;  /chronicle hush - stop")
         Chronicle.Print("/chronicle narrate on|off - speak each new moment aloud as it happens")
+        Chronicle.Print("/chronicle epithet <title>|auto|none - the title thou art known by (earned automatically)")
         Chronicle.Print("/chronicle voices - list voices and show which one reads your book")
         Chronicle.Print("/chronicle voice <name>|auto|game - choose the voice;  voice slow|normal|fast - speed")
         Chronicle.Print("/diary <text> - write your own line in the current chapter")
@@ -290,6 +294,23 @@ SlashCmdList["CHRONICLE"] = function(msg)
             Chronicle.Print("This client has no text-to-speech, so nothing can be spoken.")
         end
         Chronicle.Print("Speaking new moments aloud: " .. (ChronicleDB.settings.narrateLive and "on" or "off"))
+    elseif msg:match("^epithet") then
+        local arg = msg:match("^epithet%s+(.+)$")
+        ChronicleDB.settings = ChronicleDB.settings or {}
+        if not arg then
+            Chronicle.Print("Thou art known as: " .. (ns.Narrator.Epithet() or "(no epithet)")
+                .. ". /chronicle epithet <title>, auto, or none.")
+            return
+        elseif arg == "auto" then
+            ChronicleDB.settings.epithet = nil
+        elseif arg == "none" then
+            ChronicleDB.settings.epithet = "none"
+        else
+            if not arg:match("^the ") then arg = "the " .. arg end
+            arg = arg:gsub("(%s)(%l)", function(sp, ch) return sp .. ch:upper() end)
+            ChronicleDB.settings.epithet = arg
+        end
+        Chronicle.Print("Thou art now known as: " .. (ns.Narrator.Epithet() or "(no epithet)") .. ".")
     elseif msg == "voices" then
         ns.Speech.ListVoices()
     elseif msg:match("^voice") then

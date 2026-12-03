@@ -99,7 +99,8 @@ local function BuildBlocks()
     local name = (c and c.name) or "a Hero"
 
     -- Title page
-    add("bookTitle", "The Chronicle of " .. name)
+    local epithet = Narrator.Epithet()
+    add("bookTitle", "The Chronicle of " .. name .. (epithet and (" " .. epithet) or ""))
     local desc = "Being the true & faithful journal of " .. name
     local who = {}
     if c and c.race then who[#who + 1] = c.race end
@@ -137,7 +138,8 @@ local function BuildBlocks()
         end
     end
 
-    -- Chapters
+    -- Chapters, narrated in order with a running memory for callbacks.
+    local ctx = Narrator.NewContext()
     for i, ch in ipairs(chapters) do
         local entries = ch.entries or {}
         if #entries > 0 then
@@ -148,7 +150,8 @@ local function BuildBlocks()
             add("meta", ChapterMeta(ch, ch == Chronicle.currentChapter))
             add("body", Narrator.ChapterOpening(ch))
             for _, e in ipairs(entries) do
-                local text = Narrator.EntryText(e)
+                local text = Narrator.EntryText(e, ctx)
+                Narrator.Advance(ctx, e)
                 if e.type == "diary" then
                     text = "|cff6b4724Writ in mine own hand:|r \"" .. text .. "\""
                 end
@@ -157,6 +160,8 @@ local function BuildBlocks()
                 end
                 add("body", text)
             end
+            local epilogue = Narrator.ChapterEpilogue(ch, ch == Chronicle.currentChapter)
+            if epilogue then add("body", epilogue) end
             local tally = Narrator.TallyLine(ch)
             if tally then
                 add("metaLeft", "Reckoned in the margin: " .. tally .. ".")
