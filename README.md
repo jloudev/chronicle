@@ -45,6 +45,9 @@ and put that number on the `## Interface:` line of `Chronicle.toc` (or tick *Loa
 | `/chronicle export` | Copy the whole book out as plain text (see below) |
 | `/chronicle read` | Read the book aloud from the open page (`/chronicle hush` stops) |
 | `/chronicle narrate on` / `off` | Speak each new moment aloud the instant it's recorded |
+| `/chronicle voices` | List the speech voices on your computer and show which one reads your book |
+| `/chronicle voice <name>` | Choose a voice by part of its name, e.g. `/chronicle voice hazel` |
+| `/chronicle voice auto` / `game` | Go back to automatic matching / use the game's own Text to Speech voice |
 | `/chronicle voice slow` / `normal` / `fast` | How quickly the reader speaks |
 | `/chronicle help` | List commands |
 | `/diary <text>` | Write your own line into the current chapter, e.g. `/diary Hogger cheated.` |
@@ -65,8 +68,18 @@ with the voices installed on your computer. It's the same system the game uses f
   times. Click **Hush**, close the book, or type `/chronicle hush` to stop.
 - `/chronicle narrate on` speaks each new moment as it happens ("I fell to Hogger. In fairness, Hogger
   had plainly been practising."). Turn it off with `/chronicle narrate off`.
-- The reader uses the voice, speed and volume set in the game's **Text to Speech** options (under
-  Accessibility), if your client has them. `/chronicle voice slow|normal|fast` sets Chronicle's own speed.
+- **The voice is matched to your character.** Out of the voices installed on your computer, Chronicle picks
+  one of the same sex as your character and in the same language as your game client. Among English
+  voices it leans towards British ones, because olde English sounds best that way. A female Gnome gets
+  Hazel, a male Orc gets George (on a typical Windows install with those voices). `/chronicle voices`
+  shows what it picked and why, `/chronicle voice <name>` picks one yourself, and `/chronicle voice game`
+  uses the voice from the game's Text to Speech options instead.
+- Speed and volume come from the game's **Text to Speech** options, if your client has them.
+  `/chronicle voice slow|normal|fast` sets Chronicle's own speed.
+- **Plays nicely with [Spoken](https://github.com/rusty-key/spoken-wow).** If you have the Spoken addon
+  (voiced quests, zones and books), Chronicle never talks over it. It waits while Spoken plays a line.
+  If Spoken starts while Chronicle is mid-paragraph, Chronicle stops and says that paragraph again once
+  Spoken is quiet.
 - **No sound?** Your computer needs a speech voice installed. On Windows, see Settings > Time & language >
   Speech, then restart the game. If the client has no text-to-speech at all, the **Read aloud** button
   is simply hidden.
