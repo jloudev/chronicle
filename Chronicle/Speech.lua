@@ -114,7 +114,9 @@ local function VoiceSex(name)
 end
 
 local function PlayerSex()
-    local sex = SafeCall(UnitSex, "player")
+    -- The character whose book is open (another one's, from the bookshelf).
+    local c = ns.UI and ns.UI.ViewedChar and ns.UI.ViewedChar()
+    local sex = (c and c ~= Chronicle.char and c.sex) or SafeCall(UnitSex, "player")
     if sex == 2 then return "male" elseif sex == 3 then return "female" end
 end
 

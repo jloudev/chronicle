@@ -16,6 +16,13 @@ local Chronicle = ns.Chronicle
 local Narrator = {}
 ns.Narrator = Narrator
 
+-- Whose journal is being narrated: the logged-in character unless the UI
+-- is showing another one from the bookshelf.
+Narrator.subject = nil
+local function Subject()
+    return Narrator.subject or Chronicle.char
+end
+
 ---------------------------------------------------------------------------
 -- Helpers
 ---------------------------------------------------------------------------
@@ -40,7 +47,7 @@ local function WhenPhrase(hour)
     if type(hour) ~= "number" then return "upon a day" end
     if hour >= 5 and hour < 8 then return "at cock-crow" end
     if hour >= 8 and hour < 12 then return "in the forenoon" end
-    if hour >= 12 and hour < 17 then return "whilst the sun stood high" end
+    if hour >= 12 and hour < 17 then return "while the sun stood high" end
     if hour >= 17 and hour < 21 then return "at eventide" end
     return "in the dead of night"
 end
@@ -91,7 +98,7 @@ function Narrator.OldDate(t)
     return date("%A", t) .. ", the " .. day .. DaySuffix(day) .. " day of " .. date("%B", t) .. ", " .. date("%Y", t)
 end
 
--- Darker versions of the item quality colours, readable on parchment.
+-- Darker versions of the item quality colors, readable on parchment.
 local QUALITY_INK = {
     [3] = "ff1a4f9c", -- rare
     [4] = "ff6a1b9a", -- epic
@@ -131,11 +138,11 @@ end
 local T = {}
 
 T.zone = {
-    "{When} I did set foot in {zone} for the very first time. It smelt of adventure, and faintly of murlocs.",
+    "{When} I did set foot in {zone} for the very first time. It smelled of adventure, and faintly of murlocs.",
     "The road brought me unto {zone}, a land I had never beheld. I said as much aloud, though none were there to hear it.",
     "I came into {zone}, squinting at my map as though it owed me coin.",
     "New lands! {zone} lay before me {when}, full of promise and of most ill-tempered beasts.",
-    "{When} I crossed into {zone}. The folk thereabouts held no feast in mine honour. Most discourteous.",
+    "{When} I crossed into {zone}. The folk thereabouts held no feast in mine honor. Most discourteous.",
     "Mine first steps in {zone}. I marked well where the flight master kept his roost, should I have need to flee.",
     "I wandered into {zone} {when} and resolved, then and there, that here my tale would grow more wondrous.",
     "Somewhere nigh {place} I perceived that I stood now in {zone}. A fresh page for a fresh land.",
@@ -146,7 +153,7 @@ T.level = {
     "The {ord} level! I felt me a little taller, a little stronger, and a great deal poorer once the trainer had his due.",
     "A golden light, a chime most triumphant: I was become of the {ord} level. The wolves nearby were unmoved.",
     "In {zone} I grew unto the {ord} level. {place} shall ever be remembered as the place where it befell.",
-    "With a flash of light I reached the {ord} level. My packs were yet full of grey rubbish, but my spirits were high.",
+    "With a flash of light I reached the {ord} level. My packs were yet full of gray rubbish, but my spirits were high.",
     "The {ord} level, attained {when}. I marked the occasion with a brief and most dignified dance.",
 }
 
@@ -165,7 +172,7 @@ T.levelMax = {
 T.deathKiller = {
     "{When} I was slain by {killer} in {place}. A lesson, chiefly for the spirit healer.",
     "{killer} did put a most sudden end to my designs in {zone}. The long walk back from the graveyard gave me much to ponder.",
-    "I fell to {killer}. In fairness, {killer} had plainly been practising.",
+    "I fell to {killer}. In fairness, {killer} had plainly been practicing.",
     "I was laid low by {killer} near {place}. When I tell this tale hereafter, I shall tell it otherwise. Much otherwise.",
     "{When} {killer} taught me a sharp lesson in humility. I took the lesson lying down, being dead.",
     "{killer} and I fell to disputing in {zone}. {killer} carried the argument.",
@@ -173,7 +180,7 @@ T.deathKiller = {
 
 T.deathEnv = {
     Falling = {
-        "I learnt {when} that the ground in {zone} is every bit as hard as it looketh.",
+        "I learned {when} that the ground in {zone} is every bit as hard as it looketh.",
         "A short cliff, a long fall. I perished in {place}, vanquished by the very earth.",
         "I essayed to take the scenic road down. The scenery won.",
     },
@@ -186,7 +193,7 @@ T.deathEnv = {
     },
     Fire = {
         "I stood in the fire. Verily, we all knew this day would come.",
-        "{When} I learnt that fire is hot. Let it be recorded at {place}.",
+        "{When} I learned that fire is hot. Let it be recorded at {place}.",
     },
     Lava = {
         "I mistook the molten rock for a warm bath. It was no warm bath.",
@@ -209,7 +216,7 @@ T.loot = {
     "{When} I came upon {item}. I turned it over, admired it, and showed it to all who stood nearby.",
     "Fortune smiled on me in {place}: {item} fell into my pack.",
     "From the spoils of {zone} I prised {item}. A rare find, and well I knew it.",
-    "Amongst the usual linen and wolf meat lay {item}. I held a small and private celebration.",
+    "Among the usual linen and wolf meat lay {item}. I held a small and private celebration.",
     "{item}! I looked twice to be certain mine eyes did not deceive me.",
     "{When} {zone} gave up a treasure unto me: {item}. I let on that I had planned it all along.",
 }
@@ -221,9 +228,9 @@ T.lootEpic = {
 }
 
 T.achievement = {
-    "{When} I earned the honour \"{ach}\". A bright banner, a modest fanfare, and a most immodest grin.",
+    "{When} I earned the honor \"{ach}\". A bright banner, a modest fanfare, and a most immodest grin.",
     "\"{ach}\": done. I have added it to the list of things to mention in passing, often.",
-    "An honour won in {zone}: \"{ach}\". The heavens took note.",
+    "An honor won in {zone}: \"{ach}\". The heavens took note.",
     "I earned \"{ach}\". Not every hero is given a banner, but I was.",
 }
 
@@ -241,10 +248,10 @@ T.pet = {
 
 T.group = {
     "{When} I joined company with {names} for the first time. Our greetings were brief; the pulling of foes was not.",
-    "In {zone} I fell in with {names}. New names for my book of fellow travellers.",
+    "In {zone} I fell in with {names}. New names for my book of fellow travelers.",
     "Upon the road I met {names}. Strangers became allies, at least until the spoils were divided.",
     "{names} and I shared a company for the first time. Of who pulled the extra foe, I shall say nothing.",
-    "For the first time I travelled with {names}. I strove to make a good impression and mostly did.",
+    "For the first time I traveled with {names}. I strove to make a good impression and mostly did.",
 }
 
 T.diary = {
@@ -255,12 +262,115 @@ T.diary = {
 local TYPE_SALT = {
     zone = 3, level = 7, death = 11, loot = 13, achievement = 17,
     mount = 19, pet = 23, group = 29, diary = 31,
+    haunt = 37, wealth = 41, reunion = 43,
 }
 
 local function OrdinalLevel(n)
     n = tonumber(n)
     if not n then return "next" end
     return n .. DaySuffix(n)
+end
+
+---------------------------------------------------------------------------
+-- Memory: what has happened so far, so entries can call back to it
+---------------------------------------------------------------------------
+
+local Flavor = ns.Flavor
+
+local STREAK_SECONDS = 600
+
+function Narrator.NewContext()
+    return { deaths = 0, killers = {}, lastDeath = nil, epics = 0, zones = 0, n = 0, asides = {}, levelTimes = {} }
+end
+
+-- Record an entry in the running memory (call after narrating it).
+function Narrator.Advance(ctx, entry)
+    local d = entry.data or {}
+    ctx.n = ctx.n + 1
+    if entry.type == "death" then
+        ctx.deaths = ctx.deaths + 1
+        if d.killer then ctx.killers[d.killer] = (ctx.killers[d.killer] or 0) + 1 end
+        ctx.lastDeath = entry.time
+    elseif entry.type == "loot" and (d.quality or 0) >= 4 then
+        ctx.epics = ctx.epics + 1
+    elseif entry.type == "zone" then
+        ctx.zones = ctx.zones + 1
+    elseif entry.type == "level" and entry.time then
+        ctx.levelTimes[#ctx.levelTimes + 1] = entry.time
+    end
+end
+
+-- The memory as it stood just before `entry` (or after everything, if it isn't found).
+function Narrator.ContextBefore(entry)
+    local ctx = Narrator.NewContext()
+    local c = Subject()
+    for _, ch in ipairs((c and c.chapters) or {}) do
+        for _, e in ipairs(ch.entries or {}) do
+            if e == entry then return ctx end
+            Narrator.Advance(ctx, e)
+        end
+    end
+    return ctx
+end
+
+local CARDINALS = {
+    "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+    "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen",
+    "eighteen", "nineteen", "twenty",
+}
+
+local function Cardinal(n)
+    return CARDINALS[n] or tostring(n)
+end
+
+-- "but once", "twice", "four times"
+local function Times(n)
+    if n == 1 then return "but once" elseif n == 2 then return "twice" end
+    return Cardinal(n) .. " times"
+end
+
+local function Ordinal(n)
+    return Flavor.ordinals[n] or (n .. DaySuffix(n))
+end
+
+-- An aside from `pool`, for roughly `chance` (0..1) of entries, chosen by the
+-- entry itself so it reads the same every time. The same aside is never
+-- used twice within a few entries, so a running joke doesn't become a tic.
+local ASIDE_GAP = 6
+
+local function Aside(ctx, pool, seed, chance)
+    if not pool or #pool == 0 then return nil end
+    local roll = (math.floor(seed / 3) * 7919) % 100
+    if roll >= chance * 100 then return nil end
+    local line = Pick(pool, math.floor(seed / 11))
+    local last = ctx.asides[line]
+    if last and ctx.n - last < ASIDE_GAP then return nil end
+    ctx.asides[line] = ctx.n
+    return line
+end
+
+-- Like Pick, but never the same line from `list` twice running.
+local function PickFresh(ctx, list, seed)
+    if not list or #list == 0 then return "" end
+    local idx = (math.floor(seed) % #list) + 1
+    ctx.lastPick = ctx.lastPick or {}
+    if #list > 1 and ctx.lastPick[list] == idx then idx = (idx % #list) + 1 end
+    ctx.lastPick[list] = idx
+    return list[idx]
+end
+
+local NUMBER_WORDS = {
+    [10] = "ten", [20] = "twenty", [30] = "thirty", [40] = "forty", [50] = "fifty",
+    [60] = "sixty", [70] = "seventy", [80] = "eighty", [90] = "ninety", [100] = "a hundred",
+}
+
+local function Join(...)
+    local parts = {}
+    for i = 1, select("#", ...) do
+        local s = select(i, ...)
+        if s and s ~= "" then parts[#parts + 1] = s end
+    end
+    return table.concat(parts, " ")
 end
 
 ---------------------------------------------------------------------------
@@ -283,7 +393,79 @@ local function EntryHour(entry, hour)
     if entry.gameTime then return tonumber(entry.gameTime:match("^(%d+)")) end
 end
 
-function Narrator.Narrate(entry, hour)
+local function CharTokens()
+    local c = Subject() or {}
+    return c.classFile, c.raceFile
+end
+
+local function NarrateDeath(entry, d, v, seed, ctx)
+    local classFile, raceFile = CharTokens()
+    local count = ctx.deaths + 1
+    local base
+
+    if d.environment and T.deathEnv[d.environment] then
+        base = Fill(PickFresh(ctx, T.deathEnv[d.environment], seed), v)
+    elseif d.killer then
+        v.killer = d.killer
+        local times = (ctx.killers[d.killer] or 0) + 1
+        v.nth = Ordinal(times)
+        local tier = (times >= 5 and 5) or (times >= 3 and 3) or (times == 2 and 2) or nil
+        base = Fill(PickFresh(ctx, tier and Flavor.nemesis[tier] or T.deathKiller, seed), v)
+    else
+        base = Fill(PickFresh(ctx, T.deathUnknown, seed), v)
+    end
+
+    local prefix
+    if ctx.lastDeath and entry.time and entry.time - ctx.lastDeath <= STREAK_SECONDS then
+        prefix = (PickFresh(ctx, Flavor.deathStreak, seed):gsub("%s+$", ""))
+    end
+
+    local lastLevel = ctx.levelTimes[#ctx.levelTimes]
+    local justLeveled = lastLevel and entry.time and entry.time - lastLevel <= 600
+    local suffix = Flavor.deathMilestone[count]
+        or (justLeveled and Flavor.deathAfterLevel)
+        or Aside(ctx, Flavor.classDeath[classFile or ""], seed, 0.3)
+        or Aside(ctx, Flavor.raceDeath[raceFile or ""], seed + 5, 0.25)
+    return Join(prefix, base, suffix)
+end
+
+local function NarrateLevel(entry, d, v, seed, ctx)
+    local classFile = CharTokens()
+    local lvl = tonumber(d.level or entry.level) or 0
+    v.level = lvl
+    v.ord = OrdinalLevel(lvl)
+    if lvl >= MaxLevel() then
+        return Fill(PickFresh(ctx, T.levelMax, seed), v)
+    end
+    local base
+    if lvl > 0 and lvl % 10 == 0 then
+        base = Fill(PickFresh(ctx, T.levelMilestone, seed), v)
+    else
+        base = Fill(PickFresh(ctx, T.level, seed), v)
+    end
+    -- How quickly (or slowly) this level came, by the real clock.
+    local pace
+    if entry.time then
+        local recent = 1
+        for _, t in ipairs(ctx.levelTimes) do
+            if entry.time - t <= 3600 then recent = recent + 1 end
+        end
+        local last = ctx.levelTimes[#ctx.levelTimes]
+        if recent >= 3 then
+            pace = Flavor.fastLevel[3]
+        elseif recent == 2 then
+            pace = Flavor.fastLevel[2]
+        elseif last and entry.time - last >= 7 * 86400 then
+            pace = Fill(Flavor.slowLevel, { days = Cardinal(math.floor((entry.time - last) / 86400)) })
+        end
+    end
+    local suffix = Flavor.levelMoments[lvl] or pace
+        or Aside(ctx, Flavor.classLevel[classFile or ""], seed, 0.4)
+    return Join(base, suffix)
+end
+
+function Narrator.Narrate(entry, hour, ctx)
+    ctx = ctx or Narrator.NewContext()
     local d = entry.data or {}
     local t = entry.type
     local v = BaseVars(entry, EntryHour(entry, hour))
@@ -291,27 +473,23 @@ function Narrator.Narrate(entry, hour)
 
     if t == "zone" then
         v.zone = d.zone or v.zone
-        return Fill(Pick(T.zone, seed), v)
+        v.place = entry.subzone or "the border"
+        local base = Fill(PickFresh(ctx, T.zone, seed), v)
+        local n = ctx.zones + 1
+        local suffix
+        if n % 10 == 0 then
+            suffix = Fill(Flavor.zoneMilestone, { n = NUMBER_WORDS[n] or n })
+        else
+            local _, raceFile = CharTokens()
+            suffix = Aside(ctx, Flavor.raceZone[raceFile or ""], seed, 0.2)
+        end
+        return Join(base, suffix)
 
     elseif t == "level" then
-        local lvl = tonumber(d.level or entry.level) or 0
-        v.level = lvl
-        v.ord = OrdinalLevel(lvl)
-        if lvl >= MaxLevel() then
-            return Fill(Pick(T.levelMax, seed), v)
-        elseif lvl > 0 and lvl % 10 == 0 then
-            return Fill(Pick(T.levelMilestone, seed), v)
-        end
-        return Fill(Pick(T.level, seed), v)
+        return NarrateLevel(entry, d, v, seed, ctx)
 
     elseif t == "death" then
-        if d.environment and T.deathEnv[d.environment] then
-            return Fill(Pick(T.deathEnv[d.environment], seed), v)
-        elseif d.killer then
-            v.killer = d.killer
-            return Fill(Pick(T.deathKiller, seed), v)
-        end
-        return Fill(Pick(T.deathUnknown, seed), v)
+        return NarrateDeath(entry, d, v, seed, ctx)
 
     elseif t == "loot" then
         v.item = InkItem(d.itemName, d.quality)
@@ -319,37 +497,53 @@ function Narrator.Narrate(entry, hour)
             v.item = d.quantity .. " of " .. v.item
         end
         if (d.quality or 0) >= 4 then
-            return Fill(Pick(T.lootEpic, seed), v)
+            if ctx.epics == 0 then return Fill(PickFresh(ctx, Flavor.firstEpic, seed), v) end
+            return Fill(PickFresh(ctx, T.lootEpic, seed), v)
         end
-        return Fill(Pick(T.loot, seed), v)
+        return Fill(PickFresh(ctx, T.loot, seed), v)
 
     elseif t == "achievement" then
         v.ach = d.name or "a deed most remarkable"
-        return Fill(Pick(T.achievement, seed), v)
+        return Fill(PickFresh(ctx, T.achievement, seed), v)
 
     elseif t == "mount" then
         v.mount = d.name or "a trusty steed"
-        return Fill(Pick(T.mount, seed), v)
+        return Fill(PickFresh(ctx, T.mount, seed), v)
 
     elseif t == "pet" then
         v.pet = d.name or "a small companion"
-        return Fill(Pick(T.pet, seed), v)
+        return Fill(PickFresh(ctx, T.pet, seed), v)
 
     elseif t == "group" then
         v.names = JoinNames(d.names or {})
-        return Fill(Pick(T.group, seed), v)
+        return Fill(PickFresh(ctx, T.group, seed), v)
 
     elseif t == "diary" then
         v.text = d.text or ""
-        return Fill(Pick(T.diary, seed), v)
+        return Fill(PickFresh(ctx, T.diary, seed), v)
+
+    elseif t == "haunt" then
+        v.zone = d.zone or v.zone
+        local pool = Flavor.haunt[d.visits] or Flavor.haunt[10]
+        return Fill(PickFresh(ctx, pool, seed), v)
+
+    elseif t == "wealth" then
+        return Flavor.wealth[d.gold] or ("I counted " .. tostring(d.gold) .. " gold to my name.")
+
+    elseif t == "reunion" then
+        v.names = JoinNames(d.names or {})
+        return Fill(PickFresh(ctx, Flavor.reunion, seed), v)
     end
 
     return d.text or entry.text or ""
 end
 
 -- Narrate for display, falling back to the text saved at capture time.
-function Narrator.EntryText(entry)
-    local ok, text = pcall(Narrator.Narrate, entry)
+-- Pass the running context when narrating in order; without one, the
+-- memory up to this entry is worked out.
+function Narrator.EntryText(entry, ctx)
+    ctx = ctx or Narrator.ContextBefore(entry)
+    local ok, text = pcall(Narrator.Narrate, entry, nil, ctx)
     if ok and text and text ~= "" then return text end
     return entry.text or ""
 end
@@ -369,6 +563,9 @@ local THEME_WEIGHT = {
     pet = { "collect", 1.5 },
     group = { "group", 1.0 },
     diary = { "diary", 0.4 },
+    haunt = { "zone", 0.5 },
+    wealth = { "loot", 1.0 },
+    reunion = { "group", 1.2 },
 }
 
 local TITLES = {
@@ -389,7 +586,7 @@ local TITLES = {
     },
     loot = {
         "The Treasures of {zone}",
-        "Fortune Favoureth the Greedy",
+        "Fortune Favoreth the Greedy",
         "Wherein My Packs Grew Heavy",
         "Of Glittering Things and Where I Found Them",
         "A Most Profitable Day",
@@ -397,7 +594,7 @@ local TITLES = {
     zone = {
         "The Wandering Days",
         "Far From Home",
-        "Of Roads Less Travelled",
+        "Of Roads Less Traveled",
         "Wherein I Unfolded Many Maps",
         "Whither the Road Led Me",
     },
@@ -458,7 +655,7 @@ function Narrator.Tally(chapter)
     return tally
 end
 
-function Narrator.ChapterTitle(chapter)
+local function ChapterTheme(chapter)
     local entries = chapter.entries or {}
     local scores, total = {}, 0
     for _, e in ipairs(entries) do
@@ -478,6 +675,12 @@ function Narrator.ChapterTitle(chapter)
     elseif total >= 6 and best / total < 0.35 then
         theme = "mixed"
     end
+    return theme
+end
+
+function Narrator.ChapterTitle(chapter)
+    local entries = chapter.entries or {}
+    local theme = ChapterTheme(chapter)
 
     -- Deterministic pick so a chapter keeps its title between viewings.
     local seed = math.floor((chapter.startTime or 0) / 7)
@@ -493,10 +696,109 @@ local OPENINGS = {
     "I took up my pen and my sword {when}, in {zone}, and not in that order.",
 }
 
-function Narrator.ChapterOpening(chapter)
+-- The player's own clock (not the game's), for remarks about late nights.
+local function RealHour(t)
+    if not t then return nil end
+    return tonumber(date("%H", t))
+end
+
+-- A calendar day number, for comparing days by the player's own clock.
+local function DayNumber(t)
+    local d = date("*t", t)
+    return math.floor(time({ year = d.year, month = d.month, day = d.day, hour = 12 }) / 86400)
+end
+
+local function HolidayRemark(d)
+    local line = Flavor.holidays[d.month .. "-" .. d.day]
+    if line then return line end
+    -- Fourth Thursday of November.
+    if d.month == 11 and d.wday == 5 and d.day >= 22 and d.day <= 28 then
+        return Flavor.pilgrimsBounty
+    end
+end
+
+-- Remarks about when this chapter was played, most notable first.
+local function RealLifeRemarks(chapter, index, chapters)
+    local t = chapter.startTime
+    if not t then return {} end
+    local d = date("*t", t)
+    local remarks = {}
+    local function add(line) if line then remarks[#remarks + 1] = Capitalize(line) end end
+    local sittings = 1
+
+    add(HolidayRemark(d))
+
+    local first = chapters and chapters[1]
+    if first and first.startTime and first ~= chapter then
+        local fd = date("*t", first.startTime)
+        if fd.month == d.month and fd.day == d.day and d.year > fd.year then
+            add(Pick(Flavor.anniversary, t))
+        end
+    end
+
+    local prev = chapters and index and chapters[index - 1]
+    if prev and prev.startTime then
+        local days = math.floor((t - (prev.endTime or prev.startTime)) / 86400)
+        for _, tier in ipairs(Flavor.absence) do
+            if days >= tier.days then
+                add(Fill(Pick(tier.lines, t), { days = Cardinal(days) }))
+                break
+            end
+        end
+    end
+
+    if d.hour < 5 then
+        add(Pick(Flavor.lateNightOpening, t))
+    elseif d.hour < 7 then
+        add(Pick(Flavor.earlyMorningOpening, t))
+    end
+
+    if chapters and index then
+        local today = DayNumber(t)
+        for j = index - 1, 1, -1 do
+            if chapters[j].startTime and DayNumber(chapters[j].startTime) == today then sittings = sittings + 1 end
+        end
+        if sittings >= 3 then
+            add(Fill(Flavor.sittingsToday, { nth = Ordinal(sittings) }))
+        elseif sittings == 1 then
+            local streak, cur = 1, today
+            for j = index - 1, 1, -1 do
+                local dj = chapters[j].startTime and DayNumber(chapters[j].startTime)
+                if dj == cur - 1 then
+                    streak, cur = streak + 1, dj
+                elseif dj ~= cur then
+                    break
+                end
+            end
+            if streak >= 3 then add(Fill(Flavor.dayStreak, { nth = Ordinal(streak) })) end
+        end
+    end
+
+    -- Day-of-week remarks only on the day's first sitting.
+    local w = Flavor.weekday
+    if sittings > 1 then
+        -- nothing
+    elseif d.wday == 6 and d.hour >= 18 then
+        add(w.fridayNight)
+    elseif d.wday == 2 and d.hour >= 7 then
+        add(w.monday)
+    elseif (d.wday == 1 or d.wday == 7) and d.hour >= 7 and d.hour < 12 then
+        add(w.weekendMorning)
+    elseif d.wday >= 2 and d.wday <= 6 and d.hour >= 11 and d.hour < 14 then
+        add(w.lunch)
+    end
+    return remarks
+end
+
+function Narrator.ChapterOpening(chapter, index, chapters)
     local first = (chapter.entries or {})[1]
     local v = BaseVars(first or {}, first and EntryHour(first))
     v.zone = (first and first.zone) or TopZone(chapter.entries or {}) or "Azeroth"
+
+    local remarks = RealLifeRemarks(chapter, index, chapters)
+    if #remarks > 0 then
+        return Fill(Join(remarks[1], remarks[2]), v)
+    end
     return Fill(Pick(OPENINGS, chapter.startTime or 0), v)
 end
 
@@ -504,10 +806,13 @@ local TALLY_ORDER = {
     { "zone", "new land", "new lands" },
     { "level", "level gained", "levels gained" },
     { "loot", "treasure", "treasures" },
-    { "achievement", "honour", "honours" },
+    { "achievement", "honor", "honors" },
     { "mount", "steed", "steeds" },
     { "pet", "companion", "companions" },
     { "group", "new fellowship", "new fellowships" },
+    { "reunion", "reunion", "reunions" },
+    { "haunt", "old haunt revisited", "old haunts revisited" },
+    { "wealth", "fortune made", "fortunes made" },
     { "death", "death", "deaths" },
     { "diary", "private musing", "private musings" },
 }
@@ -524,4 +829,128 @@ function Narrator.TallyLine(chapter)
     end
     if #parts == 0 then return nil end
     return table.concat(parts, ", ")
+end
+
+-- "3 gold and 20 silver" (copper is beneath the notice of this journal).
+local function MoneyWords(copper)
+    copper = math.abs(math.floor(copper or 0))
+    local gold = math.floor(copper / 10000)
+    local silver = math.floor((copper % 10000) / 100)
+    if gold > 0 and silver > 0 then
+        return Cardinal(gold) .. " gold and " .. Cardinal(silver) .. " silver"
+    elseif gold > 0 then
+        return Cardinal(gold) .. " gold"
+    end
+    return Cardinal(silver) .. " silver"
+end
+
+-- The last /diary line of a chapter, if short enough to quote.
+local function LastDiaryLine(chapter)
+    local entries = chapter.entries or {}
+    for i = #entries, 1, -1 do
+        local e = entries[i]
+        if e.type == "diary" and e.data and e.data.text and #e.data.text <= 140 then
+            return e.data.text
+        end
+    end
+end
+
+-- A closing line for a finished chapter, or nil while it's still being written.
+function Narrator.ChapterEpilogue(chapter, isCurrent)
+    if isCurrent or not chapter.endTime then return nil end
+    local tally = Narrator.Tally(chapter)
+    local hour = RealHour(chapter.endTime)
+    local pool
+    if hour and hour >= 1 and hour < 6 then
+        pool = Flavor.epilogue.lateNight
+    else
+        pool = Flavor.epilogue[ChapterTheme(chapter)] or Flavor.epilogue.mixed
+    end
+    local levels = tally.level or 0
+    local closing = Fill(Pick(pool, chapter.endTime), {
+        deaths = Cardinal(tally.death or 0),
+        times = Times(tally.death or 0),
+        levels = Cardinal(levels),
+        levelsS = levels == 1 and "" or "s",
+    })
+
+    -- How long the sitting lasted.
+    local seconds = chapter.endTime - (chapter.startTime or chapter.endTime)
+    local hours = math.floor(seconds / 3600)
+    local length
+    if seconds < 15 * 60 then
+        length = Flavor.duration.short
+    elseif hours >= 6 then
+        length = Fill(Flavor.duration.marathon, { hours = Capitalize(Cardinal(hours)) })
+    elseif hours >= 3 then
+        length = Fill(Flavor.duration.long, { hours = Cardinal(hours) })
+    end
+    -- Your own words, quoted back (unless the chapter was all diary anyway).
+    local quote
+    local text = LastDiaryLine(chapter)
+    if text and ChapterTheme(chapter) ~= "diary" then
+        quote = Fill(Pick(Flavor.diaryQuote, chapter.startTime or 0), { text = text })
+    end
+
+    -- The day's takings: only for a gain or loss of at least a gold piece.
+    local money
+    if chapter.moneyStart and chapter.moneyEnd then
+        local delta = chapter.moneyEnd - chapter.moneyStart
+        if math.abs(delta) >= 10000 then
+            local pool = delta > 0 and Flavor.money.gain or Flavor.money.loss
+            money = Fill(Pick(pool, chapter.endTime), { money = MoneyWords(delta) })
+        end
+    end
+
+    return Join(closing, quote, money, length)
+end
+
+-- The hero's epithet, earned from the whole journal ("the Oft-Slain").
+-- /chronicle epithet sets one by hand, or "none" for no epithet.
+function Narrator.Epithet()
+    local c = Subject()
+    if c and c.epithet then
+        if c.epithet == "none" then return nil end
+        return c.epithet
+    end
+    local stats = { death = 0, loot = 0, zone = 0, group = 0, diary = 0, level = 0 }
+    local entries = 0
+    for _, ch in ipairs((c and c.chapters) or {}) do
+        for _, e in ipairs(ch.entries or {}) do
+            entries = entries + 1
+            if stats[e.type] then stats[e.type] = stats[e.type] + 1 end
+            if e.type == "level" and (tonumber(e.data and e.data.level) or 0) >= MaxLevel() then
+                stats.maxLevel = true
+            end
+        end
+    end
+    if entries == 0 then return nil end
+    if (tonumber(c and c.level) or 0) >= MaxLevel() then stats.maxLevel = true end
+    for _, rule in ipairs(Flavor.epithets) do
+        local ok, fits = pcall(rule.test, stats)
+        if ok and fits then return rule.title end
+    end
+end
+
+-- "Upon the road 34 days, across 51 sittings, some 80 hours in all."
+function Narrator.JourneyLine()
+    local c = Subject()
+    local days, sittings, seconds = {}, 0, 0
+    local dayCount = 0
+    for _, ch in ipairs((c and c.chapters) or {}) do
+        if ch.startTime and #(ch.entries or {}) > 0 then
+            sittings = sittings + 1
+            local dn = DayNumber(ch.startTime)
+            if not days[dn] then days[dn] = true; dayCount = dayCount + 1 end
+            local finish = ch.endTime or ((ch == Chronicle.currentChapter) and time()) or ch.startTime
+            seconds = seconds + math.max(0, finish - ch.startTime)
+        end
+    end
+    if sittings == 0 then return nil end
+    local hours = math.max(1, math.floor(seconds / 3600 + 0.5))
+    return Fill(Flavor.journey, {
+        days = Cardinal(dayCount), daysS = dayCount == 1 and "" or "s",
+        sittings = Cardinal(sittings), sittingsS = sittings == 1 and "" or "s",
+        hours = Cardinal(hours), hoursS = hours == 1 and "" or "s",
+    })
 end
