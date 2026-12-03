@@ -262,7 +262,7 @@ T.diary = {
 local TYPE_SALT = {
     zone = 3, level = 7, death = 11, loot = 13, achievement = 17,
     mount = 19, pet = 23, group = 29, diary = 31,
-    haunt = 37, wealth = 41, reunion = 43,
+    haunt = 37, wealth = 41, reunion = 43, profession = 47,
 }
 
 local function OrdinalLevel(n)
@@ -422,7 +422,20 @@ local function NarrateDeath(entry, d, v, seed, ctx)
 
     local lastLevel = ctx.levelTimes[#ctx.levelTimes]
     local justLeveled = lastLevel and entry.time and entry.time - lastLevel <= 600
+    -- A famous foe, the first time it kills me.
+    local foe
+    if d.killer and not ctx.killers[d.killer] then
+        local name = d.killer:lower()
+        for _, f in ipairs(Flavor.knownFoes) do
+            if name:find(f.match, 1, true) then
+                foe = Pick(f.lines, seed)
+                break
+            end
+        end
+    end
+
     local suffix = Flavor.deathMilestone[count]
+        or foe
         or (justLeveled and Flavor.deathAfterLevel)
         or Aside(ctx, Flavor.classDeath[classFile or ""], seed, 0.3)
         or Aside(ctx, Flavor.raceDeath[raceFile or ""], seed + 5, 0.25)
@@ -459,7 +472,8 @@ local function NarrateLevel(entry, d, v, seed, ctx)
             pace = Fill(Flavor.slowLevel, { days = Cardinal(math.floor((entry.time - last) / 86400)) })
         end
     end
-    local suffix = Flavor.levelMoments[lvl] or pace
+    local classMoments = Flavor.classLevelMoments[classFile or ""]
+    local suffix = (classMoments and classMoments[lvl]) or Flavor.levelMoments[lvl] or pace
         or Aside(ctx, Flavor.classLevel[classFile or ""], seed, 0.4)
     return Join(base, suffix)
 end
@@ -480,8 +494,13 @@ function Narrator.Narrate(entry, hour, ctx)
         if n % 10 == 0 then
             suffix = Fill(Flavor.zoneMilestone, { n = NUMBER_WORDS[n] or n })
         else
-            local _, raceFile = CharTokens()
-            suffix = Aside(ctx, Flavor.raceZone[raceFile or ""], seed, 0.2)
+            local remarks = Flavor.zoneRemarks[v.zone or ""]
+            if remarks then
+                suffix = Pick(remarks, seed)
+            else
+                local _, raceFile = CharTokens()
+                suffix = Aside(ctx, Flavor.raceZone[raceFile or ""], seed, 0.35)
+            end
         end
         return Join(base, suffix)
 
@@ -530,6 +549,13 @@ function Narrator.Narrate(entry, hour, ctx)
     elseif t == "wealth" then
         return Flavor.wealth[d.gold] or ("I counted " .. tostring(d.gold) .. " gold to my name.")
 
+    elseif t == "profession" then
+        v.skill = d.skill or "a trade"
+        local rank = tonumber(d.rank) or 1
+        local pool = Flavor.profession[rank] or Flavor.profession.learned
+        local base = Fill(PickFresh(ctx, pool, seed), v)
+        return Join(base, Aside(ctx, Flavor.professionAside[d.skill or ""], seed + 3, 0.6))
+
     elseif t == "reunion" then
         v.names = JoinNames(d.names or {})
         return Fill(PickFresh(ctx, Flavor.reunion, seed), v)
@@ -566,9 +592,16 @@ local THEME_WEIGHT = {
     haunt = { "zone", 0.5 },
     wealth = { "loot", 1.0 },
     reunion = { "group", 1.2 },
+    profession = { "craft", 1.0 },
 }
 
 local TITLES = {
+    craft = {
+        "Of Honest Work and Sore Hands",
+        "Wherein I Learned a Trade",
+        "The Apprentice's Lot",
+        "Of Tools, and the Using of Them",
+    },
     death = {
         "A Day of Humbling Lessons",
         "Wherein I Did Die, and Die Again",
@@ -813,6 +846,7 @@ local TALLY_ORDER = {
     { "reunion", "reunion", "reunions" },
     { "haunt", "old haunt revisited", "old haunts revisited" },
     { "wealth", "fortune made", "fortunes made" },
+    { "profession", "step in a trade", "steps in a trade" },
     { "death", "death", "deaths" },
     { "diary", "private musing", "private musings" },
 }
@@ -913,7 +947,7 @@ function Narrator.Epithet()
         if c.epithet == "none" then return nil end
         return c.epithet
     end
-    local stats = { death = 0, loot = 0, zone = 0, group = 0, diary = 0, level = 0 }
+    local stats = { death = 0, loot = 0, zone = 0, group = 0, diary = 0, level = 0, profession = 0 }
     local entries = 0
     for _, ch in ipairs((c and c.chapters) or {}) do
         for _, e in ipairs(ch.entries or {}) do

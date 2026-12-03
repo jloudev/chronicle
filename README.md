@@ -116,6 +116,7 @@ with real time, in-game time, zone, subzone and your level.
 | Achievements | `ACHIEVEMENT_EARNED`, **only if the client has achievements** (Classic-era clients usually don't; then nothing happens) |
 | New mounts and pets | Uses the mount/pet journal or companion spellbook if the client has one. Otherwise falls back to spotting a mount or companion-pet *item* arriving in your bags. |
 | First time grouping with someone | `GROUP_ROSTER_UPDATE`, once per player, people who join together are written up as one entry |
+| Professions | `CHAT_MSG_SKILL`: learning a profession, and reaching 75, 150, 225 and 300 (weapon skills are ignored) |
 | Your own notes | `/diary <text>` |
 
 ### It remembers, and it knows who you are
@@ -133,6 +134,17 @@ entries call back to earlier ones:
   *"being but three feet tall, I had at least the shortest distance to fall."*
 - **Classic-era moments:** your first talent point at 10, and finally being able to ride at 40 (*"if only
   I had the gold. I had not the gold."*).
+- **Class milestones:** the levels that matter to your class, such as a Hunter's first pet (*"It bit me at
+  once, which I took for affection."*), a Warlock's demons and felsteed, a Druid's forms, a Mage's
+  teleports and a Rogue's poisons.
+- **Famous places:** the first visit to about forty lands gets its own remark. The Barrens *"went on, and on,
+  and then on a little further"*, and Un'Goro has *"Dinosaurs. Actual dinosaurs. Large ones. Hungry ones."*
+- **Famous foes:** the first time Hogger, Mor'Ladim, Stitches, a murloc, a kobold and other infamous
+  creatures kill you, the journal remarks on it: *"Slain by a kobold, a creature that wears a candle on its
+  head. I shall never live it down."*
+- **Professions:** learning a trade and every new rank, with a joke for each profession: *"Seventy-five
+  points of Fishing. I am a journeyman now, and insufferable about it. I sat by the water for hours,
+  catching mostly boots."* Keep at it and you may earn the epithet *the Industrious*.
 - **Late nights:** play in the small hours (by your real clock) and the chapter opens with *"Sleep being for
   lesser folk…"* and closes with *"Sleep, I am told, is a thing other people do."*
 - **How long you played:** a quick login is *"A brief outing; I had scarcely laced my boots."* Three hours or

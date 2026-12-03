@@ -315,6 +315,75 @@ handlers.CHAT_MSG_LOOT = function(msg)
 end
 
 ---------------------------------------------------------------------------
+-- Professions: learning one, and reaching each new rank
+-- (75 journeyman, 150 expert, 225 artisan, 300 master)
+---------------------------------------------------------------------------
+
+local PROFESSION_RANKS = { [75] = true, [150] = true, [225] = true, [300] = true }
+
+-- English names. On other clients a profession is recognized by sitting
+-- under the Professions or Secondary Skills heading of the skill list.
+local PROFESSION_NAMES = {
+    Alchemy = true, Blacksmithing = true, Enchanting = true, Engineering = true,
+    Herbalism = true, Leatherworking = true, Mining = true, Skinning = true,
+    Tailoring = true, Fishing = true, Cooking = true, ["First Aid"] = true,
+}
+
+local function IsProfession(name)
+    if PROFESSION_NAMES[name] then return true end
+    local count = SafeCall(GetNumSkillLines)
+    if type(count) ~= "number" then return false end
+    local headings = {}
+    for _, key in ipairs({ "TRADE_SKILLS", "SECONDARY_SKILLS" }) do
+        local text = _G[key]
+        if type(text) == "string" then headings[(text:gsub(":%s*$", ""))] = true end
+    end
+    local heading
+    for i = 1, count do
+        local skillName, isHeader = SafeCall(GetSkillLineInfo, i)
+        if isHeader then
+            heading = skillName
+        elseif skillName == name then
+            return heading ~= nil and headings[heading] == true
+        end
+    end
+    return false
+end
+
+local skillPatterns
+local function GetSkillPatterns()
+    if skillPatterns then return skillPatterns end
+    local up = type(SKILL_RANK_UP) == "string" and SKILL_RANK_UP or "Your skill in %s has increased to %d."
+    local gained = type(ERR_SKILL_GAINED_S) == "string" and ERR_SKILL_GAINED_S or "You have gained the %s skill."
+    skillPatterns = { up = FormatToPattern(up), gained = FormatToPattern(gained) }
+    return skillPatterns
+end
+
+local function RecordProfession(skill, rank)
+    local c = Chronicle.char
+    if not c then return end
+    c.professionMarks = c.professionMarks or {}
+    local mark = skill .. ":" .. rank
+    if c.professionMarks[mark] then return end -- relearned after unlearning
+    c.professionMarks[mark] = true
+    Chronicle.AddEntry("profession", { skill = skill, rank = rank })
+end
+
+handlers.CHAT_MSG_SKILL = function(msg)
+    msg = CleanString(msg)
+    if not msg or not Chronicle.ready then return end
+    local patterns = GetSkillPatterns()
+    local skill, rank = msg:match(patterns.up)
+    rank = tonumber(rank)
+    if skill and rank then
+        if PROFESSION_RANKS[rank] and IsProfession(skill) then RecordProfession(skill, rank) end
+        return
+    end
+    skill = msg:match(patterns.gained)
+    if skill and IsProfession(skill) then RecordProfession(skill, 1) end
+end
+
+---------------------------------------------------------------------------
 -- Achievements (only if this client has them)
 ---------------------------------------------------------------------------
 
