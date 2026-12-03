@@ -120,7 +120,7 @@ fib = noise(2, 1)
 fib = np.asarray(Image.fromarray((fib * 255).astype(np.uint8)).resize((W // 8, H), Image.BILINEAR).resize((W, H), Image.BILINEAR), np.float32) / 255
 parch = blend(parch, (180, 150, 100), np.clip((fib - 0.62) * 2.5, 0, 1) * 0.25)
 
-# Burnt / aged margins.
+# Burned / aged margins.
 burn = np.clip(1 - dist / s(44), 0, 1) ** 1.5
 burn *= 0.7 + 0.6 * noise(25, 3)
 parch = blend(parch, (120, 74, 32), burn * 0.85)

@@ -68,7 +68,7 @@ with the voices installed on your computer. It's the same system the game uses f
   the page you're on and turns the pages itself to follow along. It skips the table of contents and the
   times. Click **Hush**, close the book, or type `/chronicle hush` to stop.
 - `/chronicle narrate on` speaks each new moment as it happens ("I fell to Hogger. In fairness, Hogger
-  had plainly been practising."). Turn it off with `/chronicle narrate off`.
+  had plainly been practicing."). Turn it off with `/chronicle narrate off`.
 - **The voice is matched to your character.** Out of the voices installed on your computer, Chronicle picks
   one of the same sex as your character and in the same language as your game client. Among English
   voices it leans towards British ones, because olde English sounds best that way. A female Gnome gets
@@ -141,7 +141,7 @@ entries call back to earlier ones:
   removes it and `/chronicle epithet auto` goes back to earning it.
 
 The same moment always reads the same way, and the same joke never appears twice within a few entries.
-All the jokes live in `Flavour.lua`, so it's easy to add your own.
+All the jokes live in `Flavor.lua`, so it's easy to add your own.
 
 ### Chapters
 
@@ -164,7 +164,7 @@ session gives *"Of Adventures, Assorted"*. A tally of the chapter's moments is w
 Chronicle/
   Chronicle.toc   addon manifest
   Core.lua        saved data, sessions/chapters, slash commands
-  Flavour.lua     the personal touches: class/race jokes, nemeses, epilogues, epithets
+  Flavor.lua     the personal touches: class/race jokes, nemeses, epilogues, epithets
   Narrator.lua    sentence and chapter-title templates, and the running memory
   Events.lua      game event capture
   UI.lua          the book frame and the export window

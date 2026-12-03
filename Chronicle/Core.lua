@@ -117,7 +117,7 @@ local function InitChar()
     c.name, c.realm = name, realm
     c.class = Chronicle.CleanString(Chronicle.SafeCall(UnitClass, "player")) or c.class
     c.race = Chronicle.CleanString(Chronicle.SafeCall(UnitRace, "player")) or c.race
-    -- Locale-independent tokens ("MAGE", "Scourge") for class and race flavour.
+    -- Locale-independent tokens ("MAGE", "Scourge") for class and race flavor.
     c.classFile = Chronicle.CleanString(select(2, Chronicle.SafeCall(UnitClass, "player"))) or c.classFile
     c.raceFile = Chronicle.CleanString(select(2, Chronicle.SafeCall(UnitRace, "player"))) or c.raceFile
     c.seenZones = c.seenZones or {}

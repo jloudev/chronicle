@@ -14,7 +14,7 @@
 # "Load out of date AddOns" on the character-select AddOns screen if needed.
 
 Core.lua
-Flavour.lua
+Flavor.lua
 Narrator.lua
 Events.lua
 UI.lua
