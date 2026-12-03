@@ -22,38 +22,47 @@ F.classLevel = {
     WARRIOR = {
         "I celebrated by hitting something. Then I hit it again, to be sure.",
         "My rage, for once, was entirely joyful.",
+        "I shouted at the sky. The sky, wisely, did not answer back.",
     },
     MAGE = {
         "I conjured a celebratory loaf, and a little water to wash it down.",
         "I marked the day by turning a passing sheep into a slightly different sheep.",
+        "I read three more books about it, to be certain it had truly happened.",
     },
     ROGUE = {
         "I celebrated quietly, in the shadows, as is our way. Also I picked a pocket.",
         "None saw me celebrate. That is rather the point.",
+        "I toasted myself in a dark corner, with a drink I had not, strictly, paid for.",
     },
     HUNTER = {
         "My pet seemed prouder of it than I, and asked to be fed in honor of the occasion.",
         "I loosed one arrow skyward in triumph and lost it at once.",
+        "I marked the occasion by buying more arrows than any sane person needeth.",
     },
     PRIEST = {
         "I offered a small prayer of thanks, and a larger one concerning my repair bill.",
         "I healed myself out of sheer habit, though nothing ailed me.",
+        "I gave thanks, then gave a lecture on the evils of standing in fire. Nobody listened.",
     },
     PALADIN = {
         "The Light, I am certain, was very proud. It shone on me rather smugly.",
         "I blessed everyone within reach. Some of them had not asked.",
+        "I polished my hammer until I could see my own righteous face in it.",
     },
     WARLOCK = {
         "My imp demanded a share of the credit. I gave it none.",
         "Somewhere, a demon updated its ledger of my soul. The terms are unchanged.",
+        "I celebrated with a small and tasteful curse upon a passing chicken.",
     },
     DRUID = {
         "I celebrated in every shape I possess, one after another.",
         "I took the form of a bear to dance, as bears dance better.",
+        "I told a tree about it. The tree was supportive.",
     },
     SHAMAN = {
         "The elements rumbled their approval. Or else it was my stomach.",
         "I set down a totem in honor of the day and, as ever, forgot to pick it up.",
+        "I asked the spirits what they thought. They said it was about time.",
     },
 }
 
@@ -606,15 +615,6 @@ F.money = {
     loss = {
         "I ended the day {money} the poorer. The repair bills alone were a scandal.",
         "Some {money} departed my purse this day, and I could not say where most of it went.",
-        "I shouted at the sky. The sky, wisely, did not answer back.",
-        "I read three more books about it, to be certain it had truly happened.",
-        "I toasted myself in a dark corner, with a drink I had not, strictly, paid for.",
-        "I marked the occasion by buying more arrows than any sane person needeth.",
-        "I gave thanks, then gave a lecture on the evils of standing in fire. Nobody listened.",
-        "I polished my hammer until I could see my own righteous face in it.",
-        "I celebrated with a small and tasteful curse upon a passing chicken.",
-        "I told a tree about it. The tree was supportive.",
-        "I asked the spirits what they thought. They said it was about time.",
     },
 }
 
