@@ -269,8 +269,7 @@ SlashCmdList["CHRONICLE"] = function(msg)
         Chronicle.Print("/chronicle export - copy the whole book out as plain text")
         Chronicle.Print("/chronicle read - read the book aloud from the open page;  /chronicle hush - stop")
         Chronicle.Print("/chronicle narrate on|off - speak each new moment aloud as it happens")
-        Chronicle.Print("/chronicle shelf - the bookshelf, with a journal for each of thy characters")
-        Chronicle.Print("/chronicle book <name> - open one character's journal (book me for thine own)")
+        Chronicle.Print("/chronicle book <name> - read another of thy characters' journals (book me to return)")
         Chronicle.Print("/chronicle epithet <title>|auto|none - the title thou art known by (earned automatically)")
         Chronicle.Print("/chronicle voices - list voices and show which one reads your book")
         Chronicle.Print("/chronicle voice <name>|auto|game - choose the voice;  voice slow|normal|fast - speed")
@@ -320,10 +319,10 @@ SlashCmdList["CHRONICLE"] = function(msg)
             c.epithet = arg -- per character
         end
         Chronicle.Print("Thou art now known as: " .. (ns.Narrator.Epithet() or "(no epithet)") .. ".")
-    elseif msg == "shelf" or msg == "bookshelf" or msg:match("^book") then
+    elseif msg:match("^book") then
         local arg = msg:match("^book%s+(.+)$")
         if not arg then
-            ns.UI.OpenShelf()
+            ns.UI.ListShelf()
         elseif arg == "me" or arg == "mine" then
             ns.UI.Open(true)
         else

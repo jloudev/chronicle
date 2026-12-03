@@ -46,8 +46,7 @@ and put that number on the `## Interface:` line of `Chronicle.toc` (or tick *Loa
 | `/chronicle read` | Read the book aloud from the open page (`/chronicle hush` stops) |
 | `/chronicle narrate on` / `off` | Speak each new moment aloud the instant it's recorded |
 | `/chronicle book` | List your other characters' journals |
-| `/chronicle shelf` | Open the bookshelf, with one journal for each of your characters |
-| `/chronicle book <name>` / `me` | Open another character's journal / go back to your own |
+| `/chronicle book <name>` / `me` | Read another character's journal / go back to your own |
 | `/chronicle epithet <title>` / `auto` / `none` | Set the title you're known by (it's earned automatically otherwise) |
 | `/chronicle voices` | List the speech voices on your computer and show which one reads your book |
 | `/chronicle voice <name>` | Choose a voice by part of its name, e.g. `/chronicle voice hazel` |
@@ -172,18 +171,9 @@ All the jokes live in `Flavor.lua`, so it's easy to add your own.
 
 ### Several characters
 
-Every character keeps their own journal (and their own epithet), saved per character and realm. Click
-**Bookshelf** in the top-left corner of the book (or type `/chronicle shelf`) to see them all standing on
-wooden shelves:
-
-- Each journal is a leather spine in its character's class color, with gilt bands and the name lettered down it.
-- A journal with more chapters stands a little taller.
-- Your own journal carries a red ribbon bookmark.
-- Hover over a spine to lift it and see the character's name and epithet, level, race and class, realm,
-  chapter count and the day it was last written in.
-- Click a spine to open that journal. It is read aloud in a voice that suits that character.
-
-`/chronicle book <name>` opens a journal by name. `/chronicle book me` (or just `/chronicle`) goes back to your own.
+Every character keeps their own journal (and their own epithet), saved per character and realm. The title
+page lists the others on your **bookshelf**, and `/chronicle book <name>` opens one from any character,
+read aloud in a voice that suits that character. `/chronicle book me` (or just `/chronicle`) goes back to your own.
 
 ### Chapters
 
