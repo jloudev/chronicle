@@ -1,0 +1,280 @@
+-- Chronicle: Core
+-- Saved data, sessions (chapters) and the shared helpers the other files use.
+--
+-- ChronicleDB layout:
+--   ChronicleDB = {
+--     version = 1,
+--     chars = {
+--       ["Name-Realm"] = {
+--         name, realm, class, race,
+--         seenZones      = { [zoneName] = firstVisitTime },
+--         seenGroupmates = { ["Name-Realm"] = firstGroupedTime },
+--         seenCollect    = { ["mount:Name"] = time, ["pet:Name"] = time },
+--         lastLogout     = time,
+--         chapters = {
+--           { startTime, endTime, startLevel, entries = {
+--               { type, time, gameTime, zone, subzone, level, text, data = {...} }, ... } },
+--         },
+--       },
+--     },
+--   }
+
+local ADDON_NAME, ns = ...
+
+local Chronicle = {}
+ns.Chronicle = Chronicle
+_G.Chronicle = Chronicle -- handy for /dump and for other addons
+
+Chronicle.VERSION = "1.0.0"
+Chronicle.DB_VERSION = 1
+
+-- A logout followed by a login within this many seconds is treated as a
+-- /reload (or a quick relog) and continues the same chapter.
+local RELOAD_GRACE_SECONDS = 20
+
+Chronicle.ready = false
+
+---------------------------------------------------------------------------
+-- Small safety helpers
+---------------------------------------------------------------------------
+
+-- True if the value is usable: not nil and not a restricted "secret" value.
+-- issecretvalue only exists on clients that have secret values; elsewhere
+-- every non-nil value is usable.
+function Chronicle.Usable(v)
+    if v == nil then return false end
+    if type(issecretvalue) == "function" then
+        local ok, secret = pcall(issecretvalue, v)
+        if not ok or secret then return false end
+    end
+    return true
+end
+
+-- Returns v if it is a usable, non-empty string, otherwise nil.
+function Chronicle.CleanString(v)
+    if not Chronicle.Usable(v) or type(v) ~= "string" or v == "" then return nil end
+    return v
+end
+
+-- Call an optional API function safely. Returns nothing if the function
+-- does not exist or errors.
+function Chronicle.SafeCall(fn, ...)
+    if type(fn) ~= "function" then return end
+    local function pack(...) return select("#", ...), { ... } end
+    local n, results = pack(pcall(fn, ...))
+    if not results[1] then return end
+    return unpack(results, 2, n)
+end
+
+function Chronicle.Print(msg)
+    local frame = DEFAULT_CHAT_FRAME
+    if frame then
+        frame:AddMessage("|cffc8a165Chronicle:|r " .. tostring(msg))
+    end
+end
+
+---------------------------------------------------------------------------
+-- Location and time
+---------------------------------------------------------------------------
+
+function Chronicle.GetLocation()
+    local zone = Chronicle.CleanString(Chronicle.SafeCall(GetRealZoneText))
+        or Chronicle.CleanString(Chronicle.SafeCall(GetZoneText))
+    local sub = Chronicle.CleanString(Chronicle.SafeCall(GetSubZoneText))
+    if sub == zone then sub = nil end
+    return zone, sub
+end
+
+function Chronicle.GetGameTimeString()
+    local h, m = Chronicle.SafeCall(GetGameTime)
+    if type(h) ~= "number" or type(m) ~= "number" then return nil end
+    return string.format("%02d:%02d", h, m), h
+end
+
+---------------------------------------------------------------------------
+-- Database
+---------------------------------------------------------------------------
+
+local function InitDB()
+    if type(ChronicleDB) ~= "table" then ChronicleDB = {} end
+    ChronicleDB.version = ChronicleDB.version or Chronicle.DB_VERSION
+    ChronicleDB.chars = ChronicleDB.chars or {}
+end
+
+local function GetCharKey()
+    local name = Chronicle.CleanString(Chronicle.SafeCall(UnitName, "player")) or "Unknown"
+    local realm = Chronicle.CleanString(Chronicle.SafeCall(GetRealmName)) or "Unknown Realm"
+    return name .. "-" .. realm, name, realm
+end
+
+local function InitChar()
+    local key, name, realm = GetCharKey()
+    local c = ChronicleDB.chars[key]
+    if not c then
+        c = {}
+        ChronicleDB.chars[key] = c
+    end
+    c.name, c.realm = name, realm
+    c.class = Chronicle.CleanString(Chronicle.SafeCall(UnitClass, "player")) or c.class
+    c.race = Chronicle.CleanString(Chronicle.SafeCall(UnitRace, "player")) or c.race
+    c.seenZones = c.seenZones or {}
+    c.seenGroupmates = c.seenGroupmates or {}
+    c.seenCollect = c.seenCollect or {}
+    c.chapters = c.chapters or {}
+    Chronicle.char = c
+    Chronicle.charKey = key
+    return c
+end
+
+---------------------------------------------------------------------------
+-- Chapters (one per play session)
+---------------------------------------------------------------------------
+
+local function NewChapter()
+    local c = Chronicle.char
+    local chapter = {
+        startTime = time(),
+        startLevel = Chronicle.SafeCall(UnitLevel, "player"),
+        entries = {},
+    }
+    table.insert(c.chapters, chapter)
+    return chapter
+end
+
+-- Drop chapters that never got a single entry (e.g. a 30-second login to
+-- check the mailbox) so the book doesn't fill with blank pages.
+local function PruneEmptyChapters()
+    local chapters = Chronicle.char.chapters
+    for i = #chapters, 1, -1 do
+        local ch = chapters[i]
+        if not ch.entries or #ch.entries == 0 then
+            table.remove(chapters, i)
+        end
+    end
+end
+
+function Chronicle.StartSession()
+    local c = Chronicle.char
+    local last = c.chapters[#c.chapters]
+    local now = time()
+    if last and c.lastLogout and (now - c.lastLogout) <= RELOAD_GRACE_SECONDS then
+        -- Reload or quick relog: keep writing in the same chapter.
+        last.endTime = nil
+        Chronicle.currentChapter = last
+    else
+        PruneEmptyChapters()
+        Chronicle.currentChapter = NewChapter()
+    end
+end
+
+function Chronicle.EndSession()
+    if not Chronicle.char then return end
+    local now = time()
+    Chronicle.char.lastLogout = now
+    if Chronicle.currentChapter then
+        Chronicle.currentChapter.endTime = now
+    end
+end
+
+function Chronicle.GetCurrentChapter()
+    if not Chronicle.currentChapter and Chronicle.char then
+        Chronicle.currentChapter = NewChapter()
+    end
+    return Chronicle.currentChapter
+end
+
+---------------------------------------------------------------------------
+-- Entries
+---------------------------------------------------------------------------
+
+-- Record a moment. `data` holds the type-specific fields (item, killer, ...).
+-- The narrator turns it into a sentence right away so the prose is stable
+-- every time the book is reopened.
+function Chronicle.AddEntry(entryType, data)
+    if not Chronicle.ready then return end
+    local chapter = Chronicle.GetCurrentChapter()
+    if not chapter then return end
+
+    data = data or {}
+    local zone, sub = Chronicle.GetLocation()
+    local gameTime, hour = Chronicle.GetGameTimeString()
+    local entry = {
+        type = entryType,
+        time = time(),
+        gameTime = gameTime,
+        zone = data.zone or zone,
+        subzone = data.subzone or sub,
+        level = Chronicle.SafeCall(UnitLevel, "player"),
+        data = data,
+    }
+
+    local ok, text = pcall(ns.Narrator.Narrate, entry, hour)
+    entry.text = (ok and text) or (data.text or entryType)
+
+    table.insert(chapter.entries, entry)
+
+    if ns.UI and ns.UI.OnEntryAdded then
+        pcall(ns.UI.OnEntryAdded)
+    end
+    return entry
+end
+
+---------------------------------------------------------------------------
+-- Startup
+---------------------------------------------------------------------------
+
+function Chronicle.OnAddonLoaded()
+    InitDB()
+end
+
+function Chronicle.OnLogin()
+    InitDB()
+    InitChar()
+    Chronicle.StartSession()
+    Chronicle.ready = true
+end
+
+---------------------------------------------------------------------------
+-- Slash commands
+---------------------------------------------------------------------------
+
+local function Trim(s)
+    return (s or ""):match("^%s*(.-)%s*$")
+end
+
+SLASH_CHRONICLE1 = "/chronicle"
+SLASH_CHRONICLE2 = "/chron"
+SlashCmdList["CHRONICLE"] = function(msg)
+    msg = Trim(msg):lower()
+    if msg == "help" or msg == "?" then
+        Chronicle.Print("/chronicle - open or close your storybook")
+        Chronicle.Print("/chronicle latest - open the book at the current chapter")
+        Chronicle.Print("/diary <text> - write your own line in the current chapter")
+        return
+    end
+    if not Chronicle.ready then
+        Chronicle.Print("The ink is still drying. Try again in a moment.")
+        return
+    end
+    if msg == "latest" or msg == "last" then
+        ns.UI.Open(true)
+    else
+        ns.UI.Toggle()
+    end
+end
+
+SLASH_CHRONICLEDIARY1 = "/diary"
+SlashCmdList["CHRONICLEDIARY"] = function(msg)
+    msg = Trim(msg)
+    if msg == "" then
+        Chronicle.Print("Usage: /diary <what happened>  (e.g. /diary Finally found the Defias hideout.)")
+        return
+    end
+    if not Chronicle.ready then
+        Chronicle.Print("The ink is still drying. Try again in a moment.")
+        return
+    end
+    if #msg > 500 then msg = msg:sub(1, 500) end
+    Chronicle.AddEntry("diary", { text = msg })
+    Chronicle.Print("Noted in today's chapter.")
+end

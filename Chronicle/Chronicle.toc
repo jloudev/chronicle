@@ -1,0 +1,18 @@
+## Interface: 16001
+## Title: Chronicle
+## Notes: An automatic adventure diary. Turns your journey into a storybook. /chronicle to read, /diary <text> to write.
+## Author: jessielouise
+## Version: 1.0.0
+## SavedVariables: ChronicleDB
+## IconTexture: Interface\Icons\INV_Misc_Book_09
+
+# TODO(interface): 16001 is the value reported for WoW: Forever (build 1.60.1)
+# by community sources at the time of writing. Confirm in-game with
+#   /dump select(4, GetBuildInfo())
+# and update the line above if it differs. Until then, tick
+# "Load out of date AddOns" on the character-select AddOns screen if needed.
+
+Core.lua
+Narrator.lua
+Events.lua
+UI.lua
