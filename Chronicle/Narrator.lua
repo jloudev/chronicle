@@ -649,13 +649,16 @@ function Narrator.Narrate(entry, hour, ctx)
         local pool = Flavor.questMilestone[tonumber(d.count) or 0]
         local text = Fill(pool and PickFresh(ctx, pool, seed) or "I completed {quest}.", v)
         -- American style: commas and periods go inside the quotation marks.
-        return (text:gsub('"([%.,])', '%1"'))
+        -- (A title ending in ! or ? needs no period of its own.)
+        text = text:gsub('"([%.,])', '%1"'):gsub('([!?])[%.,]"', '%1"')
+        return text
 
     elseif t == "questLogFull" then
         return Fill(PickFresh(ctx, Flavor.questLogFull, seed), v)
 
     elseif t == "bigSale" then
         v.money = MoneyWords(tonumber(d.copper) or 0)
+        v.Money = Capitalize(v.money)
         return Fill(PickFresh(ctx, Flavor.bigSale, seed), v)
 
     elseif t == "reunion" then
@@ -1060,6 +1063,7 @@ function Narrator.ChapterEpilogue(chapter, isCurrent)
     if chapter.moneyStart and chapter.moneyEnd then
         local delta = chapter.moneyEnd - chapter.moneyStart
         local vars = { money = MoneyWords(delta), repair = MoneyWords(repairs), sold = MoneyWords(sold) }
+        vars.Money, vars.Sold = Capitalize(vars.money), Capitalize(vars.sold)
         if chapter.moneyEnd < 100 and (tonumber(chapter.startLevel) or 0) >= 10 then
             money = Fill(Pick(Flavor.money.broke, seedM), vars)
         elseif repairs >= GOLD and delta < 0 then
@@ -1083,7 +1087,13 @@ function Narrator.ChapterEpilogue(chapter, isCurrent)
         questLine = Fill(Pick(Flavor.questDay.busy, seedM), qv)
     end
 
-    return Join(closing, quote, questLine, money, length)
+    -- At most three remarks after the closing line, so it stays a closing
+    -- and not a speech: your own words first, then money, quests, length.
+    local extras = {}
+    for _, line in ipairs({ quote or false, money or false, questLine or false, length or false }) do
+        if line and #extras < 3 then extras[#extras + 1] = line end
+    end
+    return Join(closing, extras[1], extras[2], extras[3])
 end
 
 -- The hero's epithet, earned from the whole journal ("the Oft-Slain").
