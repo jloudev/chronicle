@@ -120,8 +120,13 @@ local function InitChar()
     -- Locale-independent tokens ("MAGE", "Scourge") for class and race flavor.
     c.classFile = Chronicle.CleanString(select(2, Chronicle.SafeCall(UnitClass, "player"))) or c.classFile
     c.raceFile = Chronicle.CleanString(select(2, Chronicle.SafeCall(UnitRace, "player"))) or c.raceFile
+    c.sex = Chronicle.SafeCall(UnitSex, "player") or c.sex           -- 2 male, 3 female
+    c.level = Chronicle.SafeCall(UnitLevel, "player") or c.level     -- for reading this book from another character
     c.seenZones = c.seenZones or {}
+    c.zoneVisits = c.zoneVisits or {}       -- arrivals per zone, for favorite places
     c.seenGroupmates = c.seenGroupmates or {}
+    c.groupLast = c.groupLast or {}         -- last time grouped with each player, for reunions
+    c.moneyMarks = c.moneyMarks or {}       -- gold milestones already reached
     c.seenCollect = c.seenCollect or {}
     c.chapters = c.chapters or {}
     Chronicle.char = c
@@ -138,6 +143,7 @@ local function NewChapter()
     local chapter = {
         startTime = time(),
         startLevel = Chronicle.SafeCall(UnitLevel, "player"),
+        moneyStart = Chronicle.SafeCall(GetMoney),
         entries = {},
     }
     table.insert(c.chapters, chapter)
@@ -176,6 +182,7 @@ function Chronicle.EndSession()
     Chronicle.char.lastLogout = now
     if Chronicle.currentChapter then
         Chronicle.currentChapter.endTime = now
+        Chronicle.currentChapter.moneyEnd = Chronicle.SafeCall(GetMoney) or Chronicle.currentChapter.moneyEnd
     end
 end
 
@@ -262,6 +269,7 @@ SlashCmdList["CHRONICLE"] = function(msg)
         Chronicle.Print("/chronicle export - copy the whole book out as plain text")
         Chronicle.Print("/chronicle read - read the book aloud from the open page;  /chronicle hush - stop")
         Chronicle.Print("/chronicle narrate on|off - speak each new moment aloud as it happens")
+        Chronicle.Print("/chronicle book <name> - read another of thy characters' journals (book me to return)")
         Chronicle.Print("/chronicle epithet <title>|auto|none - the title thou art known by (earned automatically)")
         Chronicle.Print("/chronicle voices - list voices and show which one reads your book")
         Chronicle.Print("/chronicle voice <name>|auto|game - choose the voice;  voice slow|normal|fast - speed")
@@ -296,21 +304,30 @@ SlashCmdList["CHRONICLE"] = function(msg)
         Chronicle.Print("Speaking new moments aloud: " .. (ChronicleDB.settings.narrateLive and "on" or "off"))
     elseif msg:match("^epithet") then
         local arg = msg:match("^epithet%s+(.+)$")
-        ChronicleDB.settings = ChronicleDB.settings or {}
+        local c = Chronicle.char
         if not arg then
             Chronicle.Print("Thou art known as: " .. (ns.Narrator.Epithet() or "(no epithet)")
                 .. ". /chronicle epithet <title>, auto, or none.")
             return
         elseif arg == "auto" then
-            ChronicleDB.settings.epithet = nil
+            c.epithet = nil
         elseif arg == "none" then
-            ChronicleDB.settings.epithet = "none"
+            c.epithet = "none"
         else
             if not arg:match("^the ") then arg = "the " .. arg end
             arg = arg:gsub("(%s)(%l)", function(sp, ch) return sp .. ch:upper() end)
-            ChronicleDB.settings.epithet = arg
+            c.epithet = arg -- per character
         end
         Chronicle.Print("Thou art now known as: " .. (ns.Narrator.Epithet() or "(no epithet)") .. ".")
+    elseif msg:match("^book") then
+        local arg = msg:match("^book%s+(.+)$")
+        if not arg then
+            ns.UI.ListShelf()
+        elseif arg == "me" or arg == "mine" then
+            ns.UI.Open(true)
+        else
+            ns.UI.OpenBook(arg)
+        end
     elseif msg == "voices" then
         ns.Speech.ListVoices()
     elseif msg:match("^voice") then

@@ -16,6 +16,13 @@ local Chronicle = ns.Chronicle
 local Narrator = {}
 ns.Narrator = Narrator
 
+-- Whose journal is being narrated: the logged-in character unless the UI
+-- is showing another one from the bookshelf.
+Narrator.subject = nil
+local function Subject()
+    return Narrator.subject or Chronicle.char
+end
+
 ---------------------------------------------------------------------------
 -- Helpers
 ---------------------------------------------------------------------------
@@ -255,6 +262,7 @@ T.diary = {
 local TYPE_SALT = {
     zone = 3, level = 7, death = 11, loot = 13, achievement = 17,
     mount = 19, pet = 23, group = 29, diary = 31,
+    haunt = 37, wealth = 41, reunion = 43,
 }
 
 local function OrdinalLevel(n)
@@ -295,7 +303,7 @@ end
 -- The memory as it stood just before `entry` (or after everything, if it isn't found).
 function Narrator.ContextBefore(entry)
     local ctx = Narrator.NewContext()
-    local c = Chronicle.char
+    local c = Subject()
     for _, ch in ipairs((c and c.chapters) or {}) do
         for _, e in ipairs(ch.entries or {}) do
             if e == entry then return ctx end
@@ -313,6 +321,12 @@ local CARDINALS = {
 
 local function Cardinal(n)
     return CARDINALS[n] or tostring(n)
+end
+
+-- "but once", "twice", "four times"
+local function Times(n)
+    if n == 1 then return "but once" elseif n == 2 then return "twice" end
+    return Cardinal(n) .. " times"
 end
 
 local function Ordinal(n)
@@ -380,7 +394,7 @@ local function EntryHour(entry, hour)
 end
 
 local function CharTokens()
-    local c = Chronicle.char or {}
+    local c = Subject() or {}
     return c.classFile, c.raceFile
 end
 
@@ -507,6 +521,18 @@ function Narrator.Narrate(entry, hour, ctx)
     elseif t == "diary" then
         v.text = d.text or ""
         return Fill(PickFresh(ctx, T.diary, seed), v)
+
+    elseif t == "haunt" then
+        v.zone = d.zone or v.zone
+        local pool = Flavor.haunt[d.visits] or Flavor.haunt[10]
+        return Fill(PickFresh(ctx, pool, seed), v)
+
+    elseif t == "wealth" then
+        return Flavor.wealth[d.gold] or ("I counted " .. tostring(d.gold) .. " gold to my name.")
+
+    elseif t == "reunion" then
+        v.names = JoinNames(d.names or {})
+        return Fill(PickFresh(ctx, Flavor.reunion, seed), v)
     end
 
     return d.text or entry.text or ""
@@ -537,6 +563,9 @@ local THEME_WEIGHT = {
     pet = { "collect", 1.5 },
     group = { "group", 1.0 },
     diary = { "diary", 0.4 },
+    haunt = { "zone", 0.5 },
+    wealth = { "loot", 1.0 },
+    reunion = { "group", 1.2 },
 }
 
 local TITLES = {
@@ -781,6 +810,9 @@ local TALLY_ORDER = {
     { "mount", "steed", "steeds" },
     { "pet", "companion", "companions" },
     { "group", "new fellowship", "new fellowships" },
+    { "reunion", "reunion", "reunions" },
+    { "haunt", "old haunt revisited", "old haunts revisited" },
+    { "wealth", "fortune made", "fortunes made" },
     { "death", "death", "deaths" },
     { "diary", "private musing", "private musings" },
 }
@@ -799,6 +831,30 @@ function Narrator.TallyLine(chapter)
     return table.concat(parts, ", ")
 end
 
+-- "3 gold and 20 silver" (copper is beneath the notice of this journal).
+local function MoneyWords(copper)
+    copper = math.abs(math.floor(copper or 0))
+    local gold = math.floor(copper / 10000)
+    local silver = math.floor((copper % 10000) / 100)
+    if gold > 0 and silver > 0 then
+        return Cardinal(gold) .. " gold and " .. Cardinal(silver) .. " silver"
+    elseif gold > 0 then
+        return Cardinal(gold) .. " gold"
+    end
+    return Cardinal(silver) .. " silver"
+end
+
+-- The last /diary line of a chapter, if short enough to quote.
+local function LastDiaryLine(chapter)
+    local entries = chapter.entries or {}
+    for i = #entries, 1, -1 do
+        local e = entries[i]
+        if e.type == "diary" and e.data and e.data.text and #e.data.text <= 140 then
+            return e.data.text
+        end
+    end
+end
+
 -- A closing line for a finished chapter, or nil while it's still being written.
 function Narrator.ChapterEpilogue(chapter, isCurrent)
     if isCurrent or not chapter.endTime then return nil end
@@ -813,6 +869,7 @@ function Narrator.ChapterEpilogue(chapter, isCurrent)
     local levels = tally.level or 0
     local closing = Fill(Pick(pool, chapter.endTime), {
         deaths = Cardinal(tally.death or 0),
+        times = Times(tally.death or 0),
         levels = Cardinal(levels),
         levelsS = levels == 1 and "" or "s",
     })
@@ -828,19 +885,35 @@ function Narrator.ChapterEpilogue(chapter, isCurrent)
     elseif hours >= 3 then
         length = Fill(Flavor.duration.long, { hours = Cardinal(hours) })
     end
-    return Join(closing, length)
+    -- Your own words, quoted back (unless the chapter was all diary anyway).
+    local quote
+    local text = LastDiaryLine(chapter)
+    if text and ChapterTheme(chapter) ~= "diary" then
+        quote = Fill(Pick(Flavor.diaryQuote, chapter.startTime or 0), { text = text })
+    end
+
+    -- The day's takings: only for a gain or loss of at least a gold piece.
+    local money
+    if chapter.moneyStart and chapter.moneyEnd then
+        local delta = chapter.moneyEnd - chapter.moneyStart
+        if math.abs(delta) >= 10000 then
+            local pool = delta > 0 and Flavor.money.gain or Flavor.money.loss
+            money = Fill(Pick(pool, chapter.endTime), { money = MoneyWords(delta) })
+        end
+    end
+
+    return Join(closing, quote, money, length)
 end
 
 -- The hero's epithet, earned from the whole journal ("the Oft-Slain").
 -- /chronicle epithet sets one by hand, or "none" for no epithet.
 function Narrator.Epithet()
-    local settings = ChronicleDB and ChronicleDB.settings
-    if settings and settings.epithet then
-        if settings.epithet == "none" then return nil end
-        return settings.epithet
+    local c = Subject()
+    if c and c.epithet then
+        if c.epithet == "none" then return nil end
+        return c.epithet
     end
     local stats = { death = 0, loot = 0, zone = 0, group = 0, diary = 0, level = 0 }
-    local c = Chronicle.char
     local entries = 0
     for _, ch in ipairs((c and c.chapters) or {}) do
         for _, e in ipairs(ch.entries or {}) do
@@ -852,7 +925,7 @@ function Narrator.Epithet()
         end
     end
     if entries == 0 then return nil end
-    if (Chronicle.SafeCall(UnitLevel, "player") or 0) >= MaxLevel() then stats.maxLevel = true end
+    if (tonumber(c and c.level) or 0) >= MaxLevel() then stats.maxLevel = true end
     for _, rule in ipairs(Flavor.epithets) do
         local ok, fits = pcall(rule.test, stats)
         if ok and fits then return rule.title end
@@ -861,7 +934,7 @@ end
 
 -- "Upon the road 34 days, across 51 sittings, some 80 hours in all."
 function Narrator.JourneyLine()
-    local c = Chronicle.char
+    local c = Subject()
     local days, sittings, seconds = {}, 0, 0
     local dayCount = 0
     for _, ch in ipairs((c and c.chapters) or {}) do
