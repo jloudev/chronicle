@@ -272,7 +272,7 @@ local Flavor = ns.Flavor
 local STREAK_SECONDS = 600
 
 function Narrator.NewContext()
-    return { deaths = 0, killers = {}, lastDeath = nil, epics = 0, zones = 0, n = 0, asides = {} }
+    return { deaths = 0, killers = {}, lastDeath = nil, epics = 0, zones = 0, n = 0, asides = {}, levelTimes = {} }
 end
 
 -- Record an entry in the running memory (call after narrating it).
@@ -287,6 +287,8 @@ function Narrator.Advance(ctx, entry)
         ctx.epics = ctx.epics + 1
     elseif entry.type == "zone" then
         ctx.zones = ctx.zones + 1
+    elseif entry.type == "level" and entry.time then
+        ctx.levelTimes[#ctx.levelTimes + 1] = entry.time
     end
 end
 
@@ -301,6 +303,16 @@ function Narrator.ContextBefore(entry)
         end
     end
     return ctx
+end
+
+local CARDINALS = {
+    "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+    "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen",
+    "eighteen", "nineteen", "twenty",
+}
+
+local function Cardinal(n)
+    return CARDINALS[n] or tostring(n)
 end
 
 local function Ordinal(n)
@@ -394,7 +406,10 @@ local function NarrateDeath(entry, d, v, seed, ctx)
         prefix = (PickFresh(ctx, Flavor.deathStreak, seed):gsub("%s+$", ""))
     end
 
+    local lastLevel = ctx.levelTimes[#ctx.levelTimes]
+    local justLeveled = lastLevel and entry.time and entry.time - lastLevel <= 600
     local suffix = Flavor.deathMilestone[count]
+        or (justLeveled and Flavor.deathAfterLevel)
         or Aside(ctx, Flavor.classDeath[classFile or ""], seed, 0.3)
         or Aside(ctx, Flavor.raceDeath[raceFile or ""], seed + 5, 0.25)
     return Join(prefix, base, suffix)
@@ -414,7 +429,23 @@ local function NarrateLevel(entry, d, v, seed, ctx)
     else
         base = Fill(PickFresh(ctx, T.level, seed), v)
     end
-    local suffix = Flavor.levelMoments[lvl]
+    -- How quickly (or slowly) this level came, by the real clock.
+    local pace
+    if entry.time then
+        local recent = 1
+        for _, t in ipairs(ctx.levelTimes) do
+            if entry.time - t <= 3600 then recent = recent + 1 end
+        end
+        local last = ctx.levelTimes[#ctx.levelTimes]
+        if recent >= 3 then
+            pace = Flavor.fastLevel[3]
+        elseif recent == 2 then
+            pace = Flavor.fastLevel[2]
+        elseif last and entry.time - last >= 7 * 86400 then
+            pace = Fill(Flavor.slowLevel, { days = Cardinal(math.floor((entry.time - last) / 86400)) })
+        end
+    end
+    local suffix = Flavor.levelMoments[lvl] or pace
         or Aside(ctx, Flavor.classLevel[classFile or ""], seed, 0.4)
     return Join(base, suffix)
 end
@@ -642,16 +673,103 @@ local function RealHour(t)
     return tonumber(date("%H", t))
 end
 
-function Narrator.ChapterOpening(chapter)
-    local hour = RealHour(chapter.startTime)
-    if hour and hour < 5 then
-        return Pick(Flavor.lateNightOpening, chapter.startTime)
-    elseif hour and hour < 7 then
-        return Pick(Flavor.earlyMorningOpening, chapter.startTime)
+-- A calendar day number, for comparing days by the player's own clock.
+local function DayNumber(t)
+    local d = date("*t", t)
+    return math.floor(time({ year = d.year, month = d.month, day = d.day, hour = 12 }) / 86400)
+end
+
+local function HolidayRemark(d)
+    local line = Flavor.holidays[d.month .. "-" .. d.day]
+    if line then return line end
+    -- Fourth Thursday of November.
+    if d.month == 11 and d.wday == 5 and d.day >= 22 and d.day <= 28 then
+        return Flavor.pilgrimsBounty
     end
+end
+
+-- Remarks about when this chapter was played, most notable first.
+local function RealLifeRemarks(chapter, index, chapters)
+    local t = chapter.startTime
+    if not t then return {} end
+    local d = date("*t", t)
+    local remarks = {}
+    local function add(line) if line then remarks[#remarks + 1] = Capitalize(line) end end
+    local sittings = 1
+
+    add(HolidayRemark(d))
+
+    local first = chapters and chapters[1]
+    if first and first.startTime and first ~= chapter then
+        local fd = date("*t", first.startTime)
+        if fd.month == d.month and fd.day == d.day and d.year > fd.year then
+            add(Pick(Flavor.anniversary, t))
+        end
+    end
+
+    local prev = chapters and index and chapters[index - 1]
+    if prev and prev.startTime then
+        local days = math.floor((t - (prev.endTime or prev.startTime)) / 86400)
+        for _, tier in ipairs(Flavor.absence) do
+            if days >= tier.days then
+                add(Fill(Pick(tier.lines, t), { days = Cardinal(days) }))
+                break
+            end
+        end
+    end
+
+    if d.hour < 5 then
+        add(Pick(Flavor.lateNightOpening, t))
+    elseif d.hour < 7 then
+        add(Pick(Flavor.earlyMorningOpening, t))
+    end
+
+    if chapters and index then
+        local today = DayNumber(t)
+        for j = index - 1, 1, -1 do
+            if chapters[j].startTime and DayNumber(chapters[j].startTime) == today then sittings = sittings + 1 end
+        end
+        if sittings >= 3 then
+            add(Fill(Flavor.sittingsToday, { nth = Ordinal(sittings) }))
+        elseif sittings == 1 then
+            local streak, cur = 1, today
+            for j = index - 1, 1, -1 do
+                local dj = chapters[j].startTime and DayNumber(chapters[j].startTime)
+                if dj == cur - 1 then
+                    streak, cur = streak + 1, dj
+                elseif dj ~= cur then
+                    break
+                end
+            end
+            if streak >= 3 then add(Fill(Flavor.dayStreak, { nth = Ordinal(streak) })) end
+        end
+    end
+
+    -- Day-of-week remarks only on the day's first sitting.
+    local w = Flavor.weekday
+    if sittings > 1 then
+        -- nothing
+    elseif d.wday == 6 and d.hour >= 18 then
+        add(w.fridayNight)
+    elseif d.wday == 2 and d.hour >= 7 then
+        add(w.monday)
+    elseif (d.wday == 1 or d.wday == 7) and d.hour >= 7 and d.hour < 12 then
+        add(w.weekendMorning)
+    elseif d.wday >= 2 and d.wday <= 6 and d.hour >= 11 and d.hour < 14 then
+        add(w.lunch)
+    end
+    return remarks
+end
+
+function Narrator.ChapterOpening(chapter, index, chapters)
     local first = (chapter.entries or {})[1]
     local v = BaseVars(first or {}, first and EntryHour(first))
     v.zone = (first and first.zone) or TopZone(chapter.entries or {}) or "Azeroth"
+
+    local remarks = RealLifeRemarks(chapter, index, chapters)
+    if #remarks > 0 then
+        return Fill(Join(remarks[1], remarks[2]), v)
+    end
     return Fill(Pick(OPENINGS, chapter.startTime or 0), v)
 end
 
@@ -693,11 +811,24 @@ function Narrator.ChapterEpilogue(chapter, isCurrent)
         pool = Flavor.epilogue[ChapterTheme(chapter)] or Flavor.epilogue.mixed
     end
     local levels = tally.level or 0
-    return Fill(Pick(pool, chapter.endTime), {
-        deaths = tally.death or 0,
-        levels = levels,
+    local closing = Fill(Pick(pool, chapter.endTime), {
+        deaths = Cardinal(tally.death or 0),
+        levels = Cardinal(levels),
         levelsS = levels == 1 and "" or "s",
     })
+
+    -- How long the sitting lasted.
+    local seconds = chapter.endTime - (chapter.startTime or chapter.endTime)
+    local hours = math.floor(seconds / 3600)
+    local length
+    if seconds < 15 * 60 then
+        length = Flavor.duration.short
+    elseif hours >= 6 then
+        length = Fill(Flavor.duration.marathon, { hours = Capitalize(Cardinal(hours)) })
+    elseif hours >= 3 then
+        length = Fill(Flavor.duration.long, { hours = Cardinal(hours) })
+    end
+    return Join(closing, length)
 end
 
 -- The hero's epithet, earned from the whole journal ("the Oft-Slain").
@@ -726,4 +857,27 @@ function Narrator.Epithet()
         local ok, fits = pcall(rule.test, stats)
         if ok and fits then return rule.title end
     end
+end
+
+-- "Upon the road 34 days, across 51 sittings, some 80 hours in all."
+function Narrator.JourneyLine()
+    local c = Chronicle.char
+    local days, sittings, seconds = {}, 0, 0
+    local dayCount = 0
+    for _, ch in ipairs((c and c.chapters) or {}) do
+        if ch.startTime and #(ch.entries or {}) > 0 then
+            sittings = sittings + 1
+            local dn = DayNumber(ch.startTime)
+            if not days[dn] then days[dn] = true; dayCount = dayCount + 1 end
+            local finish = ch.endTime or ((ch == Chronicle.currentChapter) and time()) or ch.startTime
+            seconds = seconds + math.max(0, finish - ch.startTime)
+        end
+    end
+    if sittings == 0 then return nil end
+    local hours = math.max(1, math.floor(seconds / 3600 + 0.5))
+    return Fill(Flavor.journey, {
+        days = Cardinal(dayCount), daysS = dayCount == 1 and "" or "s",
+        sittings = Cardinal(sittings), sittingsS = sittings == 1 and "" or "s",
+        hours = Cardinal(hours), hoursS = hours == 1 and "" or "s",
+    })
 end

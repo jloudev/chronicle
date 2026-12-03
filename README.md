@@ -133,6 +133,21 @@ entries call back to earlier ones:
   I had the gold. I had not the gold."*).
 - **Late nights:** play in the small hours (by your real clock) and the chapter opens with *"Sleep being for
   lesser folk…"* and closes with *"Sleep, I am told, is a thing other people do."*
+- **How long you played:** a quick login is *"A brief outing; I had scarcely laced my boots."* Three hours or
+  more and *"My legs have lodged a formal complaint."* Six or more: *"I am no longer certain what the sun
+  looks like."* The title page totals it all up: *"Upon the road 34 days, across 51 sittings, some 80 hours
+  in all."*
+- **When you played:**
+  - **Coming back after a break:** *"It had been 40 days since last I wrote. I blew the dust from these
+    pages…"*
+  - **Daily streaks:** *"The fifth day running that I have taken up this book."*
+  - **Several sittings in one day:** *"My third sitting this day. I am nothing if not devoted."*
+  - **Day of the week:** Friday nights, Mondays, lazy weekend mornings and a stolen lunch hour.
+  - **Holidays by your real calendar:** Winter Veil (Christmas), Hallow's End (Halloween), New Year's,
+    Valentine's, Midsummer, April Fools', Pilgrim's Bounty (Thanksgiving) and the Fourth of July.
+  - **The journal's anniversary:** one year to the day since it began.
+- **Pace and pride:** *"Two levels within the hour! The trainers can scarce keep up."*, *"It had been twelve
+  days since last I grew."*, and dying right after a level-up: *"Not ten minutes mightier, and already slain."*
 - **Epilogues:** each finished chapter ends with a closing line, e.g. *"And so ended a day upon which I died
   4 times. I regret nothing, save all of it."*
 - **An epithet you earn:** the book's title becomes *The Chronicle of Jessie the Oft-Slain* (or the
