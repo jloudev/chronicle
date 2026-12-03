@@ -322,6 +322,7 @@ local CARDINALS = {
 local function Cardinal(n)
     return CARDINALS[n] or tostring(n)
 end
+Narrator.Cardinal = Cardinal
 
 -- "but once", "twice", "four times"
 local function Times(n)
