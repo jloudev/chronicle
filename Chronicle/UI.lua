@@ -71,7 +71,9 @@ local function FormatDuration(seconds)
     seconds = math.max(0, seconds or 0)
     local h = math.floor(seconds / 3600)
     local m = math.floor((seconds % 3600) / 60)
-    if h > 0 then
+    if h > 0 and m == 0 then
+        return string.format("%d hour%s", h, h == 1 and "" or "s")
+    elseif h > 0 then
         return string.format("%d hour%s and %d minute%s", h, h == 1 and "" or "s", m, m == 1 and "" or "s")
     end
     return string.format("%d minute%s", m, m == 1 and "" or "s")
@@ -126,6 +128,8 @@ local function BuildBlocks()
     local first = chapters[1]
     add("body", "Herein I set down mine adventures as they befell me, faithfully and with only "
         .. "the smallest embellishment. Begun upon " .. Narrator.OldDate(first.startTime or time()) .. ".")
+    local journey = Narrator.JourneyLine()
+    if journey then add("meta", journey) end
     add("spacer", " ")
     add("heading", "Contents")
 
@@ -148,7 +152,7 @@ local function BuildBlocks()
             add("chapterLabel", Narrator.ChapterLabel(i))
             add("chapterTitle", titles[i])
             add("meta", ChapterMeta(ch, ch == Chronicle.currentChapter))
-            add("body", Narrator.ChapterOpening(ch))
+            add("body", Narrator.ChapterOpening(ch, i, chapters))
             for _, e in ipairs(entries) do
                 local text = Narrator.EntryText(e, ctx)
                 Narrator.Advance(ctx, e)

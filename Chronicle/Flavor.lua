@@ -134,6 +134,7 @@ F.deathStreak = {
 
 -- Total deaths reached a round number.
 F.deathMilestone = {
+    [1] = "My first death in these pages. Surely also the last.",
     [10] = "That maketh ten deaths in all. The spirit healer hath begun to call me by name.",
     [25] = "Five and twenty deaths. I am told there is a discount after thirty.",
     [50] = "My fiftieth death. I have composed a short speech for the spirit healer; she was unmoved.",
@@ -232,3 +233,75 @@ F.ordinals = {
     "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth",
     "eighteenth", "nineteenth", "twentieth",
 }
+
+---------------------------------------------------------------------------
+-- Real life: when and how long you played (the player's own clock)
+---------------------------------------------------------------------------
+
+-- Opening remarks. The first one that fits opens the chapter; a second that
+-- fits is added after it. {days} {nth} {zone} as usual.
+
+-- Holidays, keyed "month-day" (Pilgrim's Bounty is worked out separately).
+F.holidays = {
+    ["12-24"] = "It being the eve of Winter Veil, I hung a stocking by the inn's hearth. The innkeeper took it down.",
+    ["12-25"] = "It being Winter Veil, I wore a festive hat and fought no one I was not already fighting.",
+    ["12-31"] = "The last day of the year. I resolved to finish it with something worth writing down.",
+    ["1-1"] = "A new year! I resolved to die less. We shall see.",
+    ["2-14"] = "Love was in the air, and also, faintly, a perfume of most dubious origin.",
+    ["4-1"] = "The first of April. I trusted nothing and no one, least of all the mailbox.",
+    ["6-21"] = "Midsummer! I leapt the bonfires, and mostly cleared them.",
+    ["7-4"] = "The Fourth of July. I set off fireworks in {zone} and was asked, politely, to stop.",
+    ["10-31"] = "Hallow's End! Even the Forsaken seemed festive, which is to say slightly less grim.",
+}
+F.pilgrimsBounty = "Pilgrim's Bounty! I ate until my armor protested, then ate a little more."
+
+F.anniversary = {
+    "One year to the day since I began this journal. I have aged; the journal, more so.",
+}
+
+-- Coming back after time away, by the most days that apply.
+F.absence = {
+    { days = 30, lines = {
+        "It had been {days} days since last I wrote. I blew the dust from these pages and tried to remember who I was.",
+        "{days} days away! My bank had grown cobwebs, and I had forgotten which button did what.",
+    } },
+    { days = 7, lines = {
+        "{days} days had passed since my last entry. Azeroth, I trust, had managed without me.",
+        "After {days} days away, I found my packs exactly as I had left them: full of rubbish.",
+    } },
+    { days = 3, lines = {
+        "After {days} days away, I returned to the road.",
+        "{days} days of rest. My sword had missed me, or so I chose to believe.",
+    } },
+}
+
+F.dayStreak = "The {nth} day running that I have taken up this book."
+F.sittingsToday = "My {nth} sitting this day. I am nothing if not devoted."
+
+F.weekday = {
+    fridayNight = "A Friday evening, and I spent it here. I regret nothing.",
+    monday = "It was a Monday. Even heroes dread them.",
+    weekendMorning = "A lazy weekend morning; the road could not wait for breakfast.",
+    lunch = "I stole an hour at midday, as one does.",
+}
+
+-- Closing remarks by session length (added to the chapter's epilogue).
+F.duration = {
+    short = "A brief outing; I had scarcely laced my boots.",
+    long = "Some {hours} hours upon the road without proper rest. My legs have lodged a formal complaint.",
+    marathon = "{hours} hours and more! I am no longer certain what the sun looks like.",
+}
+
+-- Title page: the whole journey in numbers.
+F.journey = "Upon the road {days} day{daysS}, across {sittings} sitting{sittingsS}, some {hours} hour{hoursS} in all."
+
+---------------------------------------------------------------------------
+-- Pace and pride
+---------------------------------------------------------------------------
+
+F.fastLevel = {
+    [2] = "Two levels within the hour! The trainers can scarce keep up.",
+    [3] = "Three levels in so short a span. I have become a blur.",
+}
+F.slowLevel = "It had been {days} days since last I grew. I had begun to fear I was finished growing."
+F.deathAfterLevel = "Not ten minutes mightier, and already slain. Pride goeth before a fall, and so did I."
