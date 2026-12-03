@@ -1,0 +1,437 @@
+-- Chronicle: Events
+-- Watches the game for memorable moments and hands them to Chronicle.AddEntry.
+--
+-- Written for the WoW: Forever / Classic-era client. Every optional API is
+-- nil-checked and every handler runs inside pcall, so a missing system (no
+-- achievements, no mount journal, a restricted combat log...) just means
+-- that kind of moment is not recorded.
+
+local ADDON_NAME, ns = ...
+local Chronicle = ns.Chronicle
+local Usable, CleanString, SafeCall = Chronicle.Usable, Chronicle.CleanString, Chronicle.SafeCall
+
+local frame = CreateFrame("Frame")
+local handlers = {}
+
+---------------------------------------------------------------------------
+-- Utilities
+---------------------------------------------------------------------------
+
+local function After(seconds, fn)
+    if C_Timer and type(C_Timer.After) == "function" then
+        C_Timer.After(seconds, fn)
+    else
+        fn()
+    end
+end
+
+-- RegisterEvent errors on events the client doesn't know about, so try each one.
+local function SafeRegister(event)
+    local ok = pcall(frame.RegisterEvent, frame, event)
+    return ok
+end
+
+local function ReportError(err)
+    local handler = type(geterrorhandler) == "function" and geterrorhandler()
+    if handler then pcall(handler, err) end
+end
+
+local function PlayerName()
+    return CleanString(SafeCall(UnitName, "player"))
+end
+
+local function MarkCollected(kind, name)
+    if not name or not Chronicle.char then return false end
+    local key = kind .. ":" .. name
+    if Chronicle.char.seenCollect[key] then return false end
+    Chronicle.char.seenCollect[key] = time()
+    return true
+end
+
+---------------------------------------------------------------------------
+-- Zones: first visit
+---------------------------------------------------------------------------
+
+local function CheckZone()
+    if not Chronicle.ready then return end
+    local zone, sub = Chronicle.GetLocation()
+    if not zone then return end
+    local seen = Chronicle.char.seenZones
+    if seen[zone] then return end
+    seen[zone] = time()
+    Chronicle.AddEntry("zone", { zone = zone, subzone = sub })
+end
+
+local function QueueZoneCheck()
+    -- Zone text can lag a moment behind the loading screen.
+    After(1.5, function()
+        local ok, err = pcall(CheckZone)
+        if not ok then ReportError(err) end
+    end)
+end
+
+handlers.ZONE_CHANGED_NEW_AREA = QueueZoneCheck
+
+---------------------------------------------------------------------------
+-- Level ups
+---------------------------------------------------------------------------
+
+handlers.PLAYER_LEVEL_UP = function(level)
+    -- UnitLevel hasn't updated yet when this fires; the event argument has.
+    if not Usable(level) then level = nil end
+    level = tonumber(level) or ((SafeCall(UnitLevel, "player") or 0) + 1)
+    Chronicle.AddEntry("level", { level = level })
+end
+
+---------------------------------------------------------------------------
+-- Deaths
+---------------------------------------------------------------------------
+
+-- Who last hurt us, taken from the combat log when the client allows it.
+-- Reused table, so no garbage per combat-log event.
+local lastHit = { t = 0 }
+local HIT_MEMORY_SECONDS = 10
+
+local DAMAGE_EVENTS = {
+    SWING_DAMAGE = true,
+    RANGE_DAMAGE = true,
+    SPELL_DAMAGE = true,
+    SPELL_PERIODIC_DAMAGE = true,
+    DAMAGE_SHIELD = true,
+    DAMAGE_SPLIT = true,
+}
+
+local function NormalizeEnv(env)
+    env = CleanString(env)
+    if not env then return nil end
+    return env:sub(1, 1):upper() .. env:sub(2):lower()
+end
+
+local playerGUID
+
+local function HandleCombatLog()
+    local _, sub, _, _, srcName, _, _, destGUID, _, _, _, arg12 = CombatLogGetCurrentEventInfo()
+    if not Usable(destGUID) or not Usable(sub) then return end
+    if destGUID ~= playerGUID then return end
+
+    if sub == "ENVIRONMENTAL_DAMAGE" then
+        lastHit.killer = nil
+        lastHit.env = NormalizeEnv(arg12)
+        lastHit.t = GetTime()
+    elseif DAMAGE_EVENTS[sub] then
+        local name = CleanString(srcName)
+        if name and name ~= PlayerName() then
+            lastHit.killer = name
+            lastHit.env = nil
+            lastHit.t = GetTime()
+        end
+    end
+end
+
+handlers.COMBAT_LOG_EVENT_UNFILTERED = function()
+    if not playerGUID or type(CombatLogGetCurrentEventInfo) ~= "function" then return end
+    -- Swallow errors here: this fires constantly, and a restricted value
+    -- should cost us a killer name, never a Lua error popup.
+    pcall(HandleCombatLog)
+end
+
+handlers.PLAYER_DEAD = function()
+    local data = {}
+    if lastHit.t > 0 and (GetTime() - lastHit.t) <= HIT_MEMORY_SECONDS then
+        data.killer = lastHit.killer
+        data.environment = lastHit.env
+    end
+    lastHit.killer, lastHit.env, lastHit.t = nil, nil, 0
+    Chronicle.AddEntry("death", data)
+end
+
+---------------------------------------------------------------------------
+-- Collections: mounts and companion pets
+---------------------------------------------------------------------------
+
+local HAS_MOUNT_JOURNAL = C_MountJournal and type(C_MountJournal.GetMountInfoByID) == "function"
+local HAS_PET_JOURNAL = C_PetJournal and type(C_PetJournal.GetPetInfoByPetID) == "function"
+local HAS_COMPANIONS = type(GetNumCompanions) == "function" and type(GetCompanionInfo) == "function"
+
+-- Retail-style journals, if this client happens to have them.
+handlers.NEW_MOUNT_ADDED = function(mountID)
+    if not HAS_MOUNT_JOURNAL or not Usable(mountID) then return end
+    local name = CleanString(SafeCall(C_MountJournal.GetMountInfoByID, mountID))
+    if name and MarkCollected("mount", name) then
+        Chronicle.AddEntry("mount", { name = name })
+    end
+end
+
+handlers.NEW_PET_ADDED = function(petGUID)
+    if not HAS_PET_JOURNAL or not Usable(petGUID) then return end
+    local _, customName, _, _, _, _, _, name = SafeCall(C_PetJournal.GetPetInfoByPetID, petGUID)
+    name = CleanString(customName) or CleanString(name)
+    if name and MarkCollected("pet", name) then
+        Chronicle.AddEntry("pet", { name = name })
+    end
+end
+
+-- Wrath-style companion spellbook (GetNumCompanions), if present.
+local companionTypes = { MOUNT = "mount", CRITTER = "pet" }
+
+local function ScanCompanions(record)
+    if not HAS_COMPANIONS then return end
+    for apiType, kind in pairs(companionTypes) do
+        local count = SafeCall(GetNumCompanions, apiType) or 0
+        for i = 1, count do
+            local _, name = SafeCall(GetCompanionInfo, apiType, i)
+            name = CleanString(name)
+            if name and MarkCollected(kind, name) and record then
+                Chronicle.AddEntry(kind, { name = name })
+            end
+        end
+    end
+end
+
+handlers.COMPANION_LEARNED = function()
+    After(0.5, function()
+        local ok, err = pcall(ScanCompanions, true)
+        if not ok then ReportError(err) end
+    end)
+end
+
+-- Classic-era fallback: mounts and pets are items. If neither a journal nor
+-- the companion spellbook exists, a mount/pet item arriving in the bags is
+-- the moment we record.
+local USE_ITEM_FALLBACK = not (HAS_MOUNT_JOURNAL or HAS_COMPANIONS)
+local ITEM_CLASS_MISC = 15
+local ITEM_SUBCLASS_PET = 2
+local ITEM_SUBCLASS_MOUNT = 5
+
+local function GetInstantInfo(item)
+    local fn = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    local _, _, _, _, _, classID, subclassID = SafeCall(fn, item)
+    return classID, subclassID
+end
+
+---------------------------------------------------------------------------
+-- Loot: rare or better
+---------------------------------------------------------------------------
+
+-- Build a Lua pattern from a GlobalStrings format such as "You receive loot: %sx%d."
+-- Handles positional forms (%1$s) used by some locales.
+local function FormatToPattern(fmt)
+    local p = fmt:gsub("%%%d?%$?s", "\1"):gsub("%%%d?%$?d", "\2")
+    p = p:gsub("([%^%$%(%)%.%[%]%*%+%-%?%%])", "%%%1")
+    p = p:gsub("\1", "(.+)"):gsub("\2", "(%%d+)")
+    return "^" .. p .. "$"
+end
+
+-- Multiple-quantity forms first: the single form would also match them.
+local SELF_LOOT_FORMATS = {
+    { "LOOT_ITEM_SELF_MULTIPLE", "You receive loot: %sx%d.", true },
+    { "LOOT_ITEM_PUSHED_SELF_MULTIPLE", "You receive item: %sx%d.", true },
+    { "LOOT_ITEM_CREATED_SELF_MULTIPLE", "You create: %sx%d.", true },
+    { "LOOT_ITEM_SELF", "You receive loot: %s." },
+    { "LOOT_ITEM_PUSHED_SELF", "You receive item: %s." },
+    { "LOOT_ITEM_CREATED_SELF", "You create: %s." },
+}
+
+local selfLootPatterns
+local function GetSelfLootPatterns()
+    if selfLootPatterns then return selfLootPatterns end
+    selfLootPatterns = {}
+    for _, f in ipairs(SELF_LOOT_FORMATS) do
+        local fmt = _G[f[1]]
+        if type(fmt) ~= "string" then fmt = f[2] end
+        table.insert(selfLootPatterns, { FormatToPattern(fmt), f[3] })
+    end
+    return selfLootPatterns
+end
+
+-- Item quality from the link colour, for when the item isn't cached yet.
+local COLOR_QUALITY = {
+    ff9d9d9d = 0, ffffffff = 1, ff1eff00 = 2, ff0070dd = 3,
+    ffa335ee = 4, ffff8000 = 5, ffe6cc80 = 6,
+}
+
+local function ParseSelfLoot(msg)
+    for _, entry in ipairs(GetSelfLootPatterns()) do
+        local a, b = msg:match(entry[1])
+        if a then
+            local quantity = entry[2] and tonumber(b) or 1
+            return a, quantity
+        end
+    end
+end
+
+local function HandleItem(link, quantity)
+    local itemID = tonumber(link:match("item:(%d+)"))
+    local name, _, quality = SafeCall(GetItemInfo, link)
+    name = CleanString(name) or link:match("|h%[(.-)%]|h")
+    if type(quality) ~= "number" then
+        local color = link:match("|c(%x%x%x%x%x%x%x%x)")
+        quality = color and COLOR_QUALITY[color:lower()]
+    end
+
+    if USE_ITEM_FALLBACK and name then
+        local classID, subclassID = GetInstantInfo(itemID or link)
+        if classID == ITEM_CLASS_MISC and (subclassID == ITEM_SUBCLASS_MOUNT or subclassID == ITEM_SUBCLASS_PET) then
+            local kind = subclassID == ITEM_SUBCLASS_MOUNT and "mount" or "pet"
+            if MarkCollected(kind, name) then
+                Chronicle.AddEntry(kind, { name = name, itemID = itemID })
+            end
+            return
+        end
+    end
+
+    if type(quality) == "number" and quality >= 3 then
+        Chronicle.AddEntry("loot", {
+            itemName = name,
+            itemID = itemID,
+            itemLink = link,
+            quality = quality,
+            quantity = quantity,
+        })
+    end
+end
+
+handlers.CHAT_MSG_LOOT = function(msg)
+    msg = CleanString(msg)
+    if not msg then return end
+    local itemText, quantity = ParseSelfLoot(msg)
+    if not itemText then return end -- someone else's loot
+    local link = itemText:match("|c%x+|Hitem:.-|h.-|h|r") or itemText:match("|Hitem:.-|h.-|h")
+    if not link then return end
+    HandleItem(link, quantity)
+end
+
+---------------------------------------------------------------------------
+-- Achievements (only if this client has them)
+---------------------------------------------------------------------------
+
+handlers.ACHIEVEMENT_EARNED = function(achievementID, alreadyEarned)
+    if type(GetAchievementInfo) ~= "function" or not Usable(achievementID) then return end
+    if Usable(alreadyEarned) and alreadyEarned then return end -- earned earlier on another character
+    local _, name = SafeCall(GetAchievementInfo, achievementID)
+    name = CleanString(name)
+    if name then
+        Chronicle.AddEntry("achievement", { name = name, id = achievementID })
+    end
+end
+
+---------------------------------------------------------------------------
+-- Grouping: first time with each player
+---------------------------------------------------------------------------
+
+local function GroupUnits()
+    local units = {}
+    local inRaid = type(IsInRaid) == "function" and IsInRaid()
+    local count = SafeCall(GetNumGroupMembers)
+
+    if type(count) == "number" then
+        if inRaid then
+            for i = 1, count do units[#units + 1] = "raid" .. i end
+        else
+            for i = 1, count - 1 do units[#units + 1] = "party" .. i end
+        end
+    else
+        -- Very old API names, just in case.
+        local raid = SafeCall(GetNumRaidMembers) or 0
+        if raid > 0 then
+            for i = 1, raid do units[#units + 1] = "raid" .. i end
+        else
+            local party = SafeCall(GetNumPartyMembers) or 0
+            for i = 1, party do units[#units + 1] = "party" .. i end
+        end
+    end
+    return units
+end
+
+local function ScanGroup()
+    if not Chronicle.ready then return end
+    local seen = Chronicle.char.seenGroupmates
+    local me = PlayerName()
+    local myRealm = Chronicle.char.realm
+    local unknown = UNKNOWNOBJECT or "Unknown"
+    local newNames = {}
+
+    for _, unit in ipairs(GroupUnits()) do
+        local name, realm = SafeCall(UnitName, unit)
+        name = CleanString(name)
+        realm = CleanString(realm)
+        local isPlayer = SafeCall(UnitIsPlayer, unit)
+        if name and name ~= unknown and name ~= me and isPlayer ~= false then
+            local key = name .. "-" .. (realm or myRealm or "")
+            if not seen[key] then
+                seen[key] = time()
+                newNames[#newNames + 1] = realm and (name .. "-" .. realm) or name
+            end
+        end
+    end
+
+    if #newNames > 0 then
+        Chronicle.AddEntry("group", { names = newNames })
+    end
+end
+
+-- Roster updates arrive in bursts; wait for them to settle.
+local groupScanQueued = false
+handlers.GROUP_ROSTER_UPDATE = function()
+    if groupScanQueued then return end
+    groupScanQueued = true
+    After(2, function()
+        groupScanQueued = false
+        local ok, err = pcall(ScanGroup)
+        if not ok then ReportError(err) end
+    end)
+end
+handlers.PARTY_MEMBERS_CHANGED = handlers.GROUP_ROSTER_UPDATE -- old clients
+handlers.RAID_ROSTER_UPDATE = handlers.GROUP_ROSTER_UPDATE
+
+---------------------------------------------------------------------------
+-- Lifecycle
+---------------------------------------------------------------------------
+
+handlers.ADDON_LOADED = function(name)
+    if name == ADDON_NAME then
+        Chronicle.OnAddonLoaded()
+    end
+end
+
+handlers.PLAYER_LOGIN = function()
+    Chronicle.OnLogin()
+    playerGUID = SafeCall(UnitGUID, "player")
+    if not Usable(playerGUID) then playerGUID = nil end
+end
+
+local companionsSeeded = false
+
+handlers.PLAYER_ENTERING_WORLD = function()
+    if not playerGUID then
+        playerGUID = SafeCall(UnitGUID, "player")
+        if not Usable(playerGUID) then playerGUID = nil end
+    end
+    QueueZoneCheck()
+    handlers.GROUP_ROSTER_UPDATE()
+    if not companionsSeeded then
+        -- Seed known companions silently (once the spellbook has loaded) so
+        -- mounts and pets owned before installing aren't announced as new.
+        companionsSeeded = true
+        After(3, function() pcall(ScanCompanions, false) end)
+    end
+end
+
+handlers.PLAYER_LOGOUT = function()
+    Chronicle.EndSession()
+end
+
+---------------------------------------------------------------------------
+-- Wire up
+---------------------------------------------------------------------------
+
+for event in pairs(handlers) do
+    SafeRegister(event)
+end
+
+frame:SetScript("OnEvent", function(_, event, ...)
+    local handler = handlers[event]
+    if not handler then return end
+    local ok, err = pcall(handler, ...)
+    if not ok then ReportError(err) end
+end)
