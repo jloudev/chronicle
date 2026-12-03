@@ -4,10 +4,11 @@
 ## Author: jessielouise
 ## Version: 1.0.0
 ## SavedVariables: ChronicleDB
+## OptionalDeps: Spoken
 ## IconTexture: Interface\Icons\INV_Misc_Book_09
 
-# TODO(interface): 16001 is the value reported for WoW: Forever (build 1.60.1)
-# by community sources at the time of writing. Confirm in-game with
+# 16001 is WoW: Forever's interface number (build 1.60.1); the Spoken addon's
+# Forever .toc uses the same. If the game ever calls Chronicle out of date, check with
 #   /dump select(4, GetBuildInfo())
 # and update the line above if it differs. Until then, tick
 # "Load out of date AddOns" on the character-select AddOns screen if needed.
@@ -16,3 +17,4 @@ Core.lua
 Narrator.lua
 Events.lua
 UI.lua
+Speech.lua
