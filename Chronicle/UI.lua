@@ -1,6 +1,7 @@
 -- Chronicle: UI
--- A parchment two-page book. Content is laid out as blocks (titles,
--- paragraphs), measured, and flowed onto pages; Prev/Next turns a spread.
+-- An aged, leather-bound two-page book. Content is laid out as blocks
+-- (titles, paragraphs), measured, and flowed onto pages; turning the page
+-- moves a whole spread. Also the export ("copy out") window.
 
 local ADDON_NAME, ns = ...
 local Chronicle = ns.Chronicle
@@ -14,34 +15,38 @@ ns.UI = UI
 ---------------------------------------------------------------------------
 
 local FRAME_W, FRAME_H = 780, 540
-local PAGE_W, PAGE_H = 320, 400
-local PAGE_TOP = -50          -- y offset of page text from the frame top
-local PAGE_LEFT_X = 40        -- left page x offset
-local PAGE_RIGHT_X = FRAME_W - 40 - PAGE_W
+local PAGE_W, PAGE_H = 296, 378
+local PAGE_TOP = -56            -- y offset of page text from the frame top
+local PAGE_LEFT_X = 52          -- left page x offset
+local PAGE_RIGHT_X = FRAME_W - 52 - PAGE_W
 
-local FONT_TITLE = "Fonts\\MORPHEUS.TTF"
-local FONT_BODY = "Fonts\\FRIZQT__.TTF"
+local BOOK_TEXTURE = "Interface\\AddOns\\Chronicle\\Media\\BookSpread"
 
-local INK = { 0.22, 0.13, 0.05 }
-local FADED = { 0.45, 0.33, 0.20 }
+local FONT_OLD = "Fonts\\MORPHEUS.TTF"
+
+local INK = { 0.20, 0.11, 0.04 }
+local FADED = { 0.42, 0.28, 0.14 }
+local HOVER = { 0.55, 0.12, 0.05 }
 
 local STYLES = {
-    bookTitle    = { font = FONT_TITLE, size = 26, color = INK,   justify = "CENTER", after = 10 },
-    chapterLabel = { font = FONT_TITLE, size = 14, color = FADED, justify = "CENTER", after = 2 },
-    chapterTitle = { font = FONT_TITLE, size = 21, color = INK,   justify = "CENTER", after = 6 },
-    heading      = { font = FONT_TITLE, size = 17, color = INK,   justify = "LEFT",   after = 8 },
-    meta         = { font = FONT_BODY,  size = 11, color = FADED, justify = "CENTER", after = 12 },
-    metaLeft     = { font = FONT_BODY,  size = 11, color = FADED, justify = "LEFT",   after = 10 },
-    body         = { font = FONT_BODY,  size = 13, color = INK,   justify = "LEFT",   after = 10 },
-    contents     = { font = FONT_BODY,  size = 12, color = INK,   justify = "LEFT",   after = 5 },
-    spacer       = { font = FONT_BODY,  size = 12, color = INK,   justify = "LEFT",   after = 14 },
+    bookTitle    = { size = 27, color = INK,   justify = "CENTER", after = 6 },
+    subtitle     = { size = 13, color = FADED, justify = "CENTER", after = 14 },
+    chapterLabel = { size = 14, color = FADED, justify = "CENTER", after = 2 },
+    chapterTitle = { size = 21, color = INK,   justify = "CENTER", after = 6 },
+    heading      = { size = 18, color = INK,   justify = "CENTER", after = 8 },
+    meta         = { size = 12, color = FADED, justify = "CENTER", after = 12 },
+    metaLeft     = { size = 12, color = FADED, justify = "LEFT",   after = 10 },
+    body         = { size = 14, color = INK,   justify = "LEFT",   after = 10 },
+    contents     = { size = 13, color = INK,   justify = "LEFT",   after = 5 },
+    spacer       = { size = 10, color = INK,   justify = "LEFT",   after = 10 },
+    button       = { size = 15, color = INK,   justify = "CENTER", after = 0 },
 }
 
 local function ApplyStyle(fs, style)
     local s = STYLES[style] or STYLES.body
     -- Font object first as a fallback, in case the font file is ever missing.
     if GameFontHighlight then fs:SetFontObject(GameFontHighlight) end
-    fs:SetFont(s.font, s.size, "")
+    fs:SetFont(FONT_OLD, s.size, "")
     fs:SetTextColor(s.color[1], s.color[2], s.color[3])
     fs:SetJustifyH(s.justify)
     fs:SetJustifyV("TOP")
@@ -62,26 +67,24 @@ end
 -- Building the book's content
 ---------------------------------------------------------------------------
 
-local function FormatDate(t)
-    return date("%A, %d %B %Y", t)
-end
-
 local function FormatDuration(seconds)
     seconds = math.max(0, seconds or 0)
     local h = math.floor(seconds / 3600)
     local m = math.floor((seconds % 3600) / 60)
-    if h > 0 then return string.format("%dh %02dm", h, m) end
-    return string.format("%dm", m)
+    if h > 0 then
+        return string.format("%d hour%s and %d minute%s", h, h == 1 and "" or "s", m, m == 1 and "" or "s")
+    end
+    return string.format("%d minute%s", m, m == 1 and "" or "s")
 end
 
 local function ChapterMeta(chapter, isCurrent)
-    local parts = { FormatDate(chapter.startTime or time()) }
+    local text = Narrator.OldDate(chapter.startTime or time())
     if chapter.endTime then
-        table.insert(parts, FormatDuration(chapter.endTime - chapter.startTime))
+        text = text .. "\nsome " .. FormatDuration(chapter.endTime - chapter.startTime) .. " upon the road"
     elseif isCurrent then
-        table.insert(parts, "still being written")
+        text = text .. "\nthe ink is yet wet"
     end
-    return table.concat(parts, "  ·  ")
+    return text
 end
 
 -- Returns a flat list of blocks: { style = ..., text = ... } or { pageBreak = true },
@@ -93,17 +96,19 @@ local function BuildBlocks()
 
     local c = Chronicle.char
     local chapters = (c and c.chapters) or {}
+    local name = (c and c.name) or "a Hero"
 
     -- Title page
-    add("bookTitle", "The Chronicle of " .. ((c and c.name) or "a Hero"))
+    add("bookTitle", "The Chronicle of " .. name)
+    local desc = "Being the true & faithful journal of " .. name
     local who = {}
-    local level = Chronicle.SafeCall(UnitLevel, "player")
-    if level then who[#who + 1] = "Level " .. level end
     if c and c.race then who[#who + 1] = c.race end
     if c and c.class then who[#who + 1] = c.class end
-    local line = table.concat(who, " ")
-    if c and c.realm then line = line .. " of " .. c.realm end
-    add("meta", line)
+    if #who > 0 then desc = desc .. ", " .. table.concat(who, " ") end
+    if c and c.realm then desc = desc .. " of " .. c.realm end
+    local level = Chronicle.SafeCall(UnitLevel, "player")
+    if level then desc = desc .. ", now of level " .. level end
+    add("subtitle", desc)
 
     local nonEmpty = 0
     for _, ch in ipairs(chapters) do
@@ -111,15 +116,15 @@ local function BuildBlocks()
     end
 
     if nonEmpty == 0 then
-        add("body", "These pages are still blank. Go and do something worth writing down: "
-            .. "visit somewhere new, find something shiny, or fall off something tall.")
-        add("body", "You can also write your own lines with /diary <text>.")
+        add("body", "These pages yet lie blank. I must go forth and do some deed worth the ink: "
+            .. "see some new land, find some shining thing, or fall from some great height.")
+        add("body", "I may also set down mine own words with /diary, followed by whatsoever I wish to say.")
         return blocks, chapterStarts
     end
 
     local first = chapters[1]
-    add("body", "Being a faithful (and only slightly embellished) account of the travels of "
-        .. ((c and c.name) or "our hero") .. ", begun on " .. FormatDate(first.startTime or time()) .. ".")
+    add("body", "Herein I set down mine adventures as they befell me, faithfully and with only "
+        .. "the smallest embellishment. Begun upon " .. Narrator.OldDate(first.startTime or time()) .. ".")
     add("spacer", " ")
     add("heading", "Contents")
 
@@ -127,7 +132,8 @@ local function BuildBlocks()
     for i, ch in ipairs(chapters) do
         titles[i] = Narrator.ChapterTitle(ch)
         if #(ch.entries or {}) > 0 then
-            add("contents", i .. ".  " .. titles[i] .. "  |cff7a5c3a(" .. date("%d %b", ch.startTime or time()) .. ")|r")
+            add("contents", Narrator.Roman(i):upper() .. ".  " .. titles[i]
+                .. "  |cff6b4724(" .. date("%d %b", ch.startTime or time()) .. ")|r")
         end
     end
 
@@ -137,29 +143,30 @@ local function BuildBlocks()
         if #entries > 0 then
             pageBreak()
             chapterStarts[i] = #blocks + 1
-            add("chapterLabel", "Chapter " .. i)
+            add("chapterLabel", Narrator.ChapterLabel(i))
             add("chapterTitle", titles[i])
             add("meta", ChapterMeta(ch, ch == Chronicle.currentChapter))
             add("body", Narrator.ChapterOpening(ch))
             for _, e in ipairs(entries) do
-                local text = e.text or ""
+                local text = Narrator.EntryText(e)
                 if e.type == "diary" then
-                    text = "|cff7a5c3aFrom the diary:|r \"" .. text .. "\""
+                    text = "|cff6b4724Writ in mine own hand:|r \"" .. text .. "\""
                 end
                 if e.gameTime then
-                    text = "|cff8a6d4a" .. e.gameTime .. "|r   " .. text
+                    text = "|cff7a5530" .. e.gameTime .. "|r   " .. text
                 end
                 add("body", text)
             end
             local tally = Narrator.TallyLine(ch)
             if tally then
-                add("metaLeft", "In the margin, a tally: " .. tally .. ".")
+                add("metaLeft", "Reckoned in the margin: " .. tally .. ".")
             end
         end
     end
 
     return blocks, chapterStarts
 end
+UI.BuildBlocks = BuildBlocks
 
 ---------------------------------------------------------------------------
 -- Pagination
@@ -212,7 +219,32 @@ local function Paginate(blocks, chapterStarts)
 end
 
 ---------------------------------------------------------------------------
--- Frame
+-- Old-style text buttons (inked words instead of modern red buttons)
+---------------------------------------------------------------------------
+
+local function CreateTextButton(parent, text, size)
+    local b = CreateFrame("Button", nil, parent)
+    local fs = b:CreateFontString(nil, "ARTWORK")
+    ApplyStyle(fs, "button")
+    if size then fs:SetFont(FONT_OLD, size, "") end
+    fs:SetPoint("CENTER")
+    fs:SetText(text)
+    b.label = fs
+    b:SetSize(math.max(40, (fs:GetStringWidth() or 60) + 14), 22)
+
+    local function paint(color) fs:SetTextColor(color[1], color[2], color[3]) end
+    b:SetScript("OnEnter", function(self) if self:IsEnabled() then paint(HOVER) end end)
+    b:SetScript("OnLeave", function() paint(INK) end)
+    b.SetActive = function(self, active)
+        self:SetEnabled(active)
+        self:SetAlpha(active and 1 or 0.3)
+        if not active then paint(INK) end
+    end
+    return b
+end
+
+---------------------------------------------------------------------------
+-- Book frame
 ---------------------------------------------------------------------------
 
 local book          -- main frame
@@ -245,7 +277,7 @@ local function RenderPage(pageFrame, page, pageNumber)
             fs:SetText(line.text)
             fs:Show()
         end
-        pageFrame.number:SetText(pageNumber)
+        pageFrame.number:SetText("~ " .. Narrator.Roman(pageNumber) .. " ~")
     else
         pageFrame.number:SetText("")
     end
@@ -258,15 +290,14 @@ local function Render()
     RenderPage(pageFrames[1], pages[left], left)
     RenderPage(pageFrames[2], pages[left + 1], left + 1)
 
-    book.prev:SetEnabled(spread > 1)
-    book.next:SetEnabled(spread < NumSpreads())
-    book.status:SetText(string.format("Spread %d of %d", spread, NumSpreads()))
+    book.prev:SetActive(spread > 1)
+    book.next:SetActive(spread < NumSpreads())
 end
 
 local function Rebuild()
     local ok, blocks, starts = pcall(BuildBlocks)
     if not ok then
-        blocks = { { style = "body", text = "The ink smudged while writing this book. (Error: " .. tostring(blocks) .. ")" } }
+        blocks = { { style = "body", text = "The ink hath smudged and this book cannot be read. (Error: " .. tostring(blocks) .. ")" } }
         starts = {}
     end
     pages, chapterPage = Paginate(blocks, starts)
@@ -285,19 +316,20 @@ local function GoToLatest()
     spread = 1
 end
 
-local function CreateButton(parent, text, width)
-    local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-    b:SetSize(width or 90, 22)
-    b:SetText(text)
-    return b
+local function AddBookArt(f, texCoords)
+    -- Plain parchment colour underneath, in case the texture fails to load.
+    local fallback = f:CreateTexture(nil, "BACKGROUND", nil, -8)
+    fallback:SetAllPoints()
+    SetColor(fallback, 0.85, 0.75, 0.55)
+
+    -- The aged book: leather cover, ragged burnt pages, stains, spine.
+    local art = f:CreateTexture(nil, "BACKGROUND", nil, -7)
+    art:SetAllPoints()
+    art:SetTexture(BOOK_TEXTURE)
+    if texCoords then art:SetTexCoord(unpack(texCoords)) end
 end
 
-local function CreateBook()
-    local backdrop = BackdropTemplateMixin and "BackdropTemplate" or nil
-    local f = CreateFrame("Frame", "ChronicleBookFrame", UIParent, backdrop)
-    f:SetSize(FRAME_W, FRAME_H)
-    f:SetPoint("CENTER")
-    f:SetFrameStrata("HIGH")
+local function MakeMovable(f)
     f:SetToplevel(true)
     f:SetClampedToScreen(true)
     f:EnableMouse(true)
@@ -305,43 +337,23 @@ local function CreateBook()
     f:RegisterForDrag("LeftButton")
     f:SetScript("OnDragStart", f.StartMoving)
     f:SetScript("OnDragStop", f.StopMovingOrSizing)
+end
+
+local function CreateBook()
+    local f = CreateFrame("Frame", "ChronicleBookFrame", UIParent)
+    f:SetSize(FRAME_W, FRAME_H)
+    f:SetPoint("CENTER")
+    f:SetFrameStrata("HIGH")
+    MakeMovable(f)
     f:Hide()
 
-    -- Parchment
-    local bg = f:CreateTexture(nil, "BACKGROUND")
-    bg:SetPoint("TOPLEFT", 8, -8)
-    bg:SetPoint("BOTTOMRIGHT", -8, 8)
-    SetColor(bg, 0.94, 0.86, 0.68)
+    AddBookArt(f)
 
-    local inner = f:CreateTexture(nil, "BORDER")
-    inner:SetPoint("TOPLEFT", 20, -20)
-    inner:SetPoint("BOTTOMRIGHT", -20, 20)
-    SetColor(inner, 0.97, 0.91, 0.76, 0.6)
-
-    -- Spine
-    local spine = f:CreateTexture(nil, "ARTWORK")
-    spine:SetWidth(3)
-    spine:SetPoint("TOP", f, "TOP", 0, -14)
-    spine:SetPoint("BOTTOM", f, "BOTTOM", 0, 14)
-    SetColor(spine, 0.55, 0.40, 0.22, 0.8)
-
-    local spineShade = f:CreateTexture(nil, "BORDER")
-    spineShade:SetWidth(24)
-    spineShade:SetPoint("TOP", f, "TOP", 0, -14)
-    spineShade:SetPoint("BOTTOM", f, "BOTTOM", 0, 14)
-    SetColor(spineShade, 0.55, 0.40, 0.22, 0.15)
-
-    if f.SetBackdrop then
-        f:SetBackdrop({
-            edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
-            edgeSize = 32,
-            insets = { left = 8, right = 8, top = 8, bottom = 8 },
-        })
-        f:SetBackdropBorderColor(0.75, 0.55, 0.30)
-    end
-
-    local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
-    close:SetPoint("TOPRIGHT", -6, -6)
+    -- Close: a small inked mark in the corner of the right page.
+    local close = CreateTextButton(f, "x", 20)
+    close:SetSize(24, 24)
+    close:SetPoint("TOPRIGHT", f, "TOPRIGHT", -34, -30)
+    close:SetScript("OnClick", function() f:Hide() end)
 
     -- Pages
     local xs = { PAGE_LEFT_X, PAGE_RIGHT_X }
@@ -352,32 +364,31 @@ local function CreateBook()
         p.lines = {}
         p.number = p:CreateFontString(nil, "ARTWORK")
         ApplyStyle(p.number, "meta")
-        p.number:SetPoint("TOP", p, "BOTTOM", 0, -8)
+        p.number:SetPoint("TOP", p, "BOTTOM", 0, -6)
         p.number:SetWidth(PAGE_W)
         pageFrames[i] = p
     end
 
-    -- Navigation
-    f.prev = CreateButton(f, "< Prev")
-    f.prev:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 28, 22)
+    -- Navigation, inked along the foot of the pages.
+    f.prev = CreateTextButton(f, "<< Turn back")
+    f.prev:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 48, 42)
     f.prev:SetScript("OnClick", function() spread = spread - 1; Render() end)
 
-    f.next = CreateButton(f, "Next >")
-    f.next:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -28, 22)
+    f.contents = CreateTextButton(f, "Contents")
+    f.contents:SetPoint("LEFT", f.prev, "RIGHT", 10, 0)
+    f.contents:SetScript("OnClick", function() spread = 1; Render() end)
+
+    f.next = CreateTextButton(f, "Turn forth >>")
+    f.next:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -48, 42)
     f.next:SetScript("OnClick", function() spread = spread + 1; Render() end)
 
-    f.first = CreateButton(f, "Contents", 80)
-    f.first:SetPoint("LEFT", f.prev, "RIGHT", 6, 0)
-    f.first:SetScript("OnClick", function() spread = 1; Render() end)
-
-    f.latest = CreateButton(f, "Latest", 80)
-    f.latest:SetPoint("RIGHT", f.next, "LEFT", -6, 0)
+    f.latest = CreateTextButton(f, "Latest")
+    f.latest:SetPoint("RIGHT", f.next, "LEFT", -10, 0)
     f.latest:SetScript("OnClick", function() GoToLatest(); Render() end)
 
-    f.status = f:CreateFontString(nil, "ARTWORK")
-    ApplyStyle(f.status, "meta")
-    f.status:SetPoint("BOTTOM", f, "BOTTOM", 0, 28)
-    f.status:SetWidth(200)
+    f.export = CreateTextButton(f, "Export")
+    f.export:SetPoint("RIGHT", f.latest, "LEFT", -10, 0)
+    f.export:SetScript("OnClick", function() UI.OpenExport() end)
 
     f:EnableMouseWheel(true)
     f:SetScript("OnMouseWheel", function(_, delta)
@@ -406,6 +417,133 @@ local function CreateBook()
 
     book = f
     return f
+end
+
+---------------------------------------------------------------------------
+-- Export
+-- Addons cannot write files themselves, so the book is offered as
+-- selectable plain text (copy and paste it anywhere), and the same text is
+-- stored in ChronicleDB.exports, which the game writes to disk on logout.
+---------------------------------------------------------------------------
+
+-- Strip colour codes and link escapes for plain text.
+local function PlainText(s)
+    s = s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+    s = s:gsub("|H.-|h(.-)|h", "%1")
+    s = s:gsub("||", "|")
+    return s
+end
+
+-- The whole book as plain text, ready to paste into a file.
+function UI.BuildExportText()
+    local blocks = BuildBlocks()
+    local out = {}
+    for _, b in ipairs(blocks) do
+        if b.pageBreak then
+            out[#out + 1] = "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+            out[#out + 1] = ""
+        elseif b.style ~= "spacer" then
+            local text = PlainText(b.text or "")
+            if b.style == "bookTitle" or b.style == "chapterTitle" then
+                text = text:upper()
+            end
+            out[#out + 1] = text
+            if b.style ~= "chapterLabel" then out[#out + 1] = "" end
+        end
+    end
+    out[#out + 1] = "(Copied out of Chronicle on " .. date("%Y-%m-%d %H:%M") .. ")"
+    return table.concat(out, "\n")
+end
+
+local exportFrame
+
+local function CreateExportFrame()
+    local f = CreateFrame("Frame", "ChronicleExportFrame", UIParent)
+    f:SetSize(520, 460)
+    f:SetPoint("CENTER")
+    f:SetFrameStrata("DIALOG")
+    MakeMovable(f)
+    f:Hide()
+
+    AddBookArt(f, { 0.5, 1, 0, 1 }) -- just the right-hand page
+
+    local title = f:CreateFontString(nil, "ARTWORK")
+    ApplyStyle(title, "chapterTitle")
+    title:SetPoint("TOP", 0, -34)
+    title:SetWidth(420)
+    title:SetText("A Fair Copy")
+
+    local help = f:CreateFontString(nil, "ARTWORK")
+    ApplyStyle(help, "meta")
+    help:SetPoint("TOP", title, "BOTTOM", 0, -4)
+    help:SetWidth(400)
+    help:SetText("Press Ctrl+C to copy the whole book, then paste it into any text file. "
+        .. "A copy is also saved to your SavedVariables when you log out or /reload.")
+
+    local scroll = CreateFrame("ScrollFrame", "ChronicleExportScroll", f, "UIPanelScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT", 52, -112)
+    scroll:SetPoint("BOTTOMRIGHT", -70, 70)
+
+    local edit = CreateFrame("EditBox", nil, scroll)
+    edit:SetMultiLine(true)
+    edit:SetAutoFocus(false)
+    if edit.SetMaxLetters then edit:SetMaxLetters(0) end
+    edit:SetFontObject(ChatFontNormal or GameFontHighlight)
+    edit:SetFont(FONT_OLD, 13, "")
+    edit:SetTextColor(INK[1], INK[2], INK[3])
+    edit:SetWidth(380)
+    edit:SetScript("OnEscapePressed", function() f:Hide() end)
+    -- Read-only: put the text back if someone types into it.
+    edit:SetScript("OnTextChanged", function(self, userInput)
+        if userInput and f.text then
+            self:SetText(f.text)
+            self:HighlightText()
+        end
+    end)
+    scroll:SetScrollChild(edit)
+    f.edit = edit
+
+    local selectAll = CreateTextButton(f, "Select all")
+    selectAll:SetPoint("BOTTOMLEFT", 48, 38)
+    selectAll:SetScript("OnClick", function()
+        edit:SetFocus()
+        edit:HighlightText()
+    end)
+
+    local closeBtn = CreateTextButton(f, "Close")
+    closeBtn:SetPoint("BOTTOMRIGHT", -48, 38)
+    closeBtn:SetScript("OnClick", function() f:Hide() end)
+
+    if type(UISpecialFrames) == "table" then
+        table.insert(UISpecialFrames, "ChronicleExportFrame")
+    end
+
+    exportFrame = f
+    return f
+end
+
+function UI.OpenExport()
+    local ok, text = pcall(UI.BuildExportText)
+    if not ok then
+        Chronicle.Print("The copy could not be made: " .. tostring(text))
+        return
+    end
+
+    -- Keep a copy in SavedVariables, written to disk on logout or /reload.
+    if ChronicleDB and Chronicle.charKey then
+        ChronicleDB.exports = ChronicleDB.exports or {}
+        ChronicleDB.exports[Chronicle.charKey] = { time = time(), text = text }
+    end
+
+    local f = exportFrame or CreateExportFrame()
+    f.text = text
+    f.edit:SetText(text)
+    f.edit:SetCursorPosition(0)
+    f:Show()
+    f.edit:SetFocus()
+    f.edit:HighlightText()
+    Chronicle.Print("Book copied out. Press Ctrl+C, then paste it into a text file. It is also saved to "
+        .. "WTF\\Account\\<account>\\SavedVariables\\Chronicle.lua when you log out or /reload.")
 end
 
 ---------------------------------------------------------------------------
