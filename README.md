@@ -3,8 +3,12 @@
 *An automatic adventure diary for World of Warcraft: Forever.*
 
 Chronicle quietly notes the memorable moments of your journey and writes them up as a storybook,
-one chapter per play session. Open it with `/chronicle` and read back your adventures as
-lightly humorous prose instead of a combat log.
+one chapter per play session. Open it with `/chronicle` and read back your adventures in an aged,
+leather-bound journal, written in your character's own voice in (lightly comic) olde English:
+
+> *14:41 — Upon the road I met Bob and Ann. Strangers became allies, at least until the spoils were divided.*
+>
+> *15:38 — Hogger and I fell to disputing in Westfall. Hogger carried the argument.*
 
 > Built for **WoW: Forever** (the Classic-era "Classic+" client: original Azeroth, level cap 60).
 > It uses Classic-compatible APIs only, and every optional system is checked before use, so
@@ -38,11 +42,28 @@ and put that number on the `## Interface:` line of `Chronicle.toc` (or tick *Loa
 | --- | --- |
 | `/chronicle` (or `/chron`) | Open or close the storybook |
 | `/chronicle latest` | Open the book at the current chapter |
+| `/chronicle export` | Copy the whole book out as plain text (see below) |
 | `/chronicle help` | List commands |
 | `/diary <text>` | Write your own line into the current chapter, e.g. `/diary Hogger cheated.` |
 
-In the book: **Prev / Next** turn the page (the mouse wheel works too), **Contents** jumps to the
-table of contents, **Latest** jumps to the newest chapter. Drag the book to move it; Escape closes it.
+In the book: **Turn back / Turn forth** turn the page (the mouse wheel works too), **Contents** jumps
+to the table of contents, **Latest** jumps to the newest chapter, **Export** copies the book out.
+Drag the book to move it; Escape or the **x** closes it.
+
+## Saving your book to your computer
+
+WoW addons aren't allowed to write files, so Chronicle gives you two ways to get your book out:
+
+1. **Copy and paste.** `/chronicle export` (or the **Export** button) opens a window with the whole
+   book as plain text, already selected. Press **Ctrl+C** (Cmd+C on a Mac), then paste it into Notepad,
+   Word, Google Docs or anything else and save it.
+2. **From the SavedVariables file.** Every export is also stored in Chronicle's saved data, which the
+   game writes to disk when you log out or `/reload`:
+   `World of Warcraft/<client folder>/WTF/Account/<ACCOUNT>/SavedVariables/Chronicle.lua`.
+   Look for `exports` in that file; the text is in there with escaped line breaks (`\n`).
+
+Your raw journal (every recorded moment) lives in that same file under `chars`, so back it up if you
+reinstall the game.
 
 ## What gets recorded
 
@@ -66,8 +87,8 @@ A chapter is one play session, from login to logout. A `/reload` (or relogging w
 continues the same chapter. Sessions where nothing happened are dropped so the book has no blank pages.
 
 Each chapter gets a title based on what dominated it: lots of deaths gives something like
-*"A Day of Humbling Lessons"*, a pile of loot gives *"Treasures of Westfall"*, and a varied session gives
-*"Adventures, Assorted"*. A tally of the chapter's moments is written in the margin at the end.
+*"Wherein I Did Die, and Die Again"*, a pile of loot gives *"The Treasures of Westfall"*, and a varied
+session gives *"Of Adventures, Assorted"*. A tally of the chapter's moments is written in the margin at the end.
 
 ### Notes
 
@@ -83,5 +104,12 @@ Chronicle/
   Core.lua        saved data, sessions/chapters, slash commands
   Narrator.lua    sentence and chapter-title templates
   Events.lua      game event capture
-  UI.lua          the parchment book frame
+  UI.lua          the book frame and the export window
+  Media/
+    BookSpread.tga  the aged two-page book texture
+tools/
+  make_book_texture.py   regenerates Media/BookSpread.tga (Python 3 + Pillow + NumPy)
 ```
+
+Entries are worded when the book is drawn, not when they're recorded, so changing the templates in
+`Narrator.lua` rewrites old entries too. Your `/diary` lines are always kept exactly as you wrote them.
