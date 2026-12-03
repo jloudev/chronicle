@@ -144,12 +144,14 @@ for _ in range(5):
     d = np.hypot(xx - cx, (yy - cy) * rng.uniform(0.8, 1.2)) / r + (noise(30, 2) - 0.5) * 0.5
     parch = blend(parch, (175, 135, 85), np.clip(1 - d, 0, 1) * 0.16)
 
-# A tankard ring, low on the right page.
-cx, cy, r = s(640), s(430), s(46)
-d = np.hypot(xx - cx, yy - cy) + (noise(12, 2) - 0.5) * s(5)
-ring = np.exp(-((d - r) / s(2.2)) ** 2) * (0.6 + 0.6 * noise(20, 2))
-parch = blend(parch, (125, 82, 40), np.clip(ring, 0, 1) * 0.35)
-parch = blend(parch, (170, 130, 80), np.clip(1 - d / r, 0, 1) * 0.07)
+# A tankard ring, low on the right page. Off by default; set TANKARD_RING = True to bring it back.
+TANKARD_RING = False
+if TANKARD_RING:
+    cx, cy, r = s(640), s(430), s(46)
+    d = np.hypot(xx - cx, yy - cy) + (noise(12, 2) - 0.5) * s(5)
+    ring = np.exp(-((d - r) / s(2.2)) ** 2) * (0.6 + 0.6 * noise(20, 2))
+    parch = blend(parch, (125, 82, 40), np.clip(ring, 0, 1) * 0.35)
+    parch = blend(parch, (170, 130, 80), np.clip(1 - d / r, 0, 1) * 0.07)
 
 # A fold crease across the left page.
 def crease(x0, y0, x1, y1, strength):
