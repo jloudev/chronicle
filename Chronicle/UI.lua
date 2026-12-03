@@ -322,13 +322,13 @@ local function CreateBook()
     local spine = f:CreateTexture(nil, "ARTWORK")
     spine:SetWidth(3)
     spine:SetPoint("TOP", f, "TOP", 0, -14)
-    spine:SetPoint("BOTTOM", f, "BOTTOM", 0, 14)
+    spine:SetPoint("BOTTOM", f, "BOTTOM", 0, 54) -- stop above the navigation row
     SetColor(spine, 0.55, 0.40, 0.22, 0.8)
 
     local spineShade = f:CreateTexture(nil, "BORDER")
     spineShade:SetWidth(24)
     spineShade:SetPoint("TOP", f, "TOP", 0, -14)
-    spineShade:SetPoint("BOTTOM", f, "BOTTOM", 0, 14)
+    spineShade:SetPoint("BOTTOM", f, "BOTTOM", 0, 54) -- stop above the navigation row
     SetColor(spineShade, 0.55, 0.40, 0.22, 0.15)
 
     if f.SetBackdrop then
