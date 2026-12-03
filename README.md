@@ -139,6 +139,14 @@ entries call back to earlier ones:
 - **Class milestones:** the levels that matter to your class, such as a Hunter's first pet (*"It bit me at
   once, which I took for affection."*), a Warlock's demons and felsteed, a Druid's forms, a Mage's
   teleports and a Rogue's poisons.
+- **Lore:** the journal knows the history of Azeroth as it stands in the Classic era. Arriving somewhere
+  new, it may recall what happened there: the stonemasons VanCleef never paid, Grom Hellscream slaying
+  Cenarius in Ashenvale, Stratholme burned by Arthas. Every Classic zone, capital, dungeon and raid is
+  covered, plus WoW: Forever's new lands (Zephras Isle, Mount Hyjal, the Riverglades, Shen'dralas and the
+  new dungeons). Some lines depend on your faction: a Horde hero walking into Stormwind *"The guards
+  noticed. All of them."* Dying to a great foe of the age (VanCleef, Arugal, Ragnaros, Onyxia, Nefarian,
+  Hakkar, C'Thun, Kel'Thuzad and more) gets a line of its own: *"Ragnaros the Firelord slew me. BY FIRE BE
+  PURGED, he said, and I was."* The Skyborne, Forever's new race, have their own asides too.
 - **Famous places:** the first visit to about forty lands gets its own remark. The Barrens *"went on, and on,
   and then on a little further"*, and Un'Goro has *"Dinosaurs. Actual dinosaurs. Large ones. Hungry ones."*
 - **Famous foes:** the first time Hogger, Mor'Ladim, Stitches, a murloc, a kobold and other infamous
@@ -190,7 +198,7 @@ entries call back to earlier ones:
   removes it and `/chronicle epithet auto` goes back to earning it.
 
 The same moment always reads the same way, and the same joke never appears twice within a few entries.
-All the jokes live in `Flavor.lua`, so it's easy to add your own.
+All the jokes live in `Flavor.lua` and the history in `Lore.lua`, so it's easy to add your own.
 
 ### Several characters
 
@@ -219,7 +227,8 @@ session gives *"Of Adventures, Assorted"*. A tally of the chapter's moments is w
 Chronicle/
   Chronicle.toc   addon manifest
   Core.lua        saved data, sessions/chapters, slash commands
-  Flavor.lua     the personal touches: class/race jokes, nemeses, epilogues, epithets
+  Flavor.lua      the personal touches: class/race jokes, nemeses, epilogues, epithets
+  Lore.lua        the history of each land, faction lines, and the great foes of the age
   Narrator.lua    sentence and chapter-title templates, and the running memory
   Events.lua      game event capture
   UI.lua          the book frame and the export window

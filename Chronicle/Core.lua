@@ -121,6 +121,7 @@ local function InitChar()
     c.classFile = Chronicle.CleanString(select(2, Chronicle.SafeCall(UnitClass, "player"))) or c.classFile
     c.raceFile = Chronicle.CleanString(select(2, Chronicle.SafeCall(UnitRace, "player"))) or c.raceFile
     c.sex = Chronicle.SafeCall(UnitSex, "player") or c.sex           -- 2 male, 3 female
+    c.faction = Chronicle.CleanString(Chronicle.SafeCall(UnitFactionGroup, "player")) or c.faction -- "Alliance" / "Horde"
     c.level = Chronicle.SafeCall(UnitLevel, "player") or c.level     -- for reading this book from another character
     c.seenZones = c.seenZones or {}
     c.zoneVisits = c.zoneVisits or {}       -- arrivals per zone, for favorite places
