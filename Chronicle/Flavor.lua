@@ -673,7 +673,7 @@ F.money = {
         "I was richer by {money} by day's end, and poorer only in dignity.",
         "My purse was heavier by {money}. I shook it, to hear the difference.",
         "I came home {money} richer, and spent the evening deciding what not to buy with it.",
-        "{money} the richer! I bit one of the coins, as I have seen others do. I do not know why they do it.",
+        "{Money} the richer! I bit one of the coins, as I have seen others do. I do not know why they do it.",
     },
     loss = {
         "I ended the day {money} the poorer. The repair bills alone were a scandal.",
@@ -697,7 +697,7 @@ F.money = {
     merchant = {
         "I sold my odds and ends to the merchants for {sold}. One man's broken tooth is another man's profit.",
         "The merchants paid me {sold} for my rubbish. I did not argue. I did not dare.",
-        "{sold} from the merchants, for things I had been carrying about in my packs for days. Never let it be said that hoarding doth not pay.",
+        "{Sold} from the merchants, for things I had been carrying about in my packs for days. Never let it be said that hoarding doth not pay.",
     },
 }
 
@@ -706,7 +706,7 @@ F.money = {
 F.bigSale = {
     "I emptied my packs onto a merchant's counter and walked away {money} the richer. He looked as surprised as I.",
     "A merchant paid me {money} for one armful of loot. I have never felt so much like a goblin.",
-    "{money} from a single sale! I rattled as I walked away, and walked away slowly, so folk would hear.",
+    "{Money} from a single sale! I rattled as I walked away, and walked away slowly, so folk would hear.",
 }
 
 ---------------------------------------------------------------------------
