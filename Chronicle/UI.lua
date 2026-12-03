@@ -54,6 +54,8 @@ local STYLES = {
     body         = { size = 14, color = INK,   justify = "LEFT",   after = 10 },
     contents     = { size = 13, color = INK,   justify = "LEFT",   after = 5 },
     spacer       = { size = 10, color = INK,   justify = "LEFT",   after = 10 },
+    shelf        = { size = 12, color = FADED, justify = "CENTER", after = 8 },
+    rule         = { size = 10, color = FADED, justify = "CENTER", after = 8 },
     button       = { size = 15, color = INK,   justify = "CENTER", after = 0 },
 }
 
@@ -145,8 +147,13 @@ local function BuildBlocks()
         .. "the smallest embellishment. Begun upon " .. Narrator.OldDate(first.startTime or time()) .. ".")
     local journey = Narrator.JourneyLine()
     if journey then add("meta", journey) end
-    local shelf = UI.ShelfLine()
-    if shelf then add("meta", shelf) end
+    local shelf, shelfParts = UI.ShelfLine()
+    if shelf then
+        -- Set off between two ruled lines, with each journal's name underlined.
+        add("rule", "")
+        blocks[#blocks + 1] = { style = "shelf", text = shelf, parts = shelfParts }
+        add("rule", "")
+    end
     add("spacer", " ")
     add("heading", "Contents")
 
@@ -212,6 +219,53 @@ local function Measure(style, text)
     return math.ceil(measurer:GetStringHeight() or 14)
 end
 
+local function TextWidth(style, text)
+    if not measurer then Measure(style, " ") end
+    ApplyStyle(measurer, style)
+    measurer:SetWidth(2000)
+    measurer:SetText(text)
+    local w = (measurer.GetUnboundedStringWidth and measurer:GetUnboundedStringWidth())
+        or measurer:GetStringWidth()
+    return (w and w > 0) and math.ceil(w) or (#text * 6)
+end
+
+local UNDERLINE_ROOM = 3 -- extra height under each row for the dotted underline
+
+-- Lay out a line made of parts (plain words and whole names) by hand, so the
+-- names can be underlined and clicked. Returns rows of positioned tokens.
+local function FlowParts(style, parts)
+    local tokens = {}
+    for _, part in ipairs(parts) do
+        if part.key then
+            tokens[#tokens + 1] = { text = part.text, key = part.key, glue = part.glue }
+        else
+            local firstWord = true
+            for word in part.text:gmatch("%S+") do
+                tokens[#tokens + 1] = { text = word, glue = part.glue and firstWord }
+                firstWord = false
+            end
+        end
+    end
+    local space = TextWidth(style, "x x") - TextWidth(style, "xx")
+    if space <= 0 then space = 4 end
+    local lineH = Measure(style, "Ay") + UNDERLINE_ROOM
+
+    local rows, row = {}, nil
+    for _, t in ipairs(tokens) do
+        t.w = TextWidth(style, t.text)
+        local gap = (row and #row.tokens > 0 and not t.glue) and space or 0
+        if not row or (row.width + gap + t.w > PAGE_W and #row.tokens > 0 and not t.glue) then
+            row = { tokens = {}, width = 0 }
+            rows[#rows + 1] = row
+            gap = 0
+        end
+        t.x = row.width + gap
+        row.width = t.x + t.w
+        table.insert(row.tokens, t)
+    end
+    return { rows = rows, lineH = lineH, height = #rows * lineH }
+end
+
 -- pages[n] = { { style, text, y, h }, ... }
 local function Paginate(blocks, chapterStarts)
     local pages = { {} }
@@ -225,13 +279,21 @@ local function Paginate(blocks, chapterStarts)
                 y = 0
             end
         else
-            local h = Measure(b.style, b.text)
+            local layout, h
+            if b.style == "rule" then
+                h = 1
+            elseif b.parts then
+                layout = FlowParts(b.style, b.parts)
+                h = layout.height
+            else
+                h = Measure(b.style, b.text)
+            end
             local after = (STYLES[b.style] or STYLES.body).after
             if y + h > PAGE_H and #pages[#pages] > 0 then
                 pages[#pages + 1] = {}
                 y = 0
             end
-            table.insert(pages[#pages], { style = b.style, text = b.text, y = y, h = h })
+            table.insert(pages[#pages], { style = b.style, text = b.text, y = y, h = h, layout = layout })
             y = y + h + after
         end
         blockPage[bi] = #pages
@@ -291,17 +353,100 @@ local function GetLine(pageFrame, i)
     return fs
 end
 
+local function Pooled(pool, make)
+    pool.used = pool.used + 1
+    local obj = pool[pool.used]
+    if not obj then
+        obj = make()
+        pool[pool.used] = obj
+    end
+    obj:Show()
+    return obj
+end
+
+local function ResetPool(pool)
+    for _, obj in ipairs(pool) do obj:Hide() end
+    pool.used = 0
+end
+
+local function DrawRule(pageFrame, y)
+    local t = Pooled(pageFrame.rules, function() return pageFrame:CreateTexture(nil, "ARTWORK") end)
+    t:ClearAllPoints()
+    t:SetPoint("TOPLEFT", pageFrame, "TOPLEFT", 0, -y)
+    t:SetSize(PAGE_W, 1)
+    SetColor(t, FADED[1], FADED[2], FADED[3], 0.35)
+end
+
+local function MakeToken(pageFrame)
+    local b = CreateFrame("Button", nil, pageFrame)
+    b.fs = b:CreateFontString(nil, "ARTWORK")
+    b.fs:SetPoint("TOPLEFT")
+    b:SetScript("OnEnter", function(self)
+        if self.key then self.fs:SetTextColor(HOVER[1], HOVER[2], HOVER[3]) end
+    end)
+    b:SetScript("OnLeave", function(self) self:Paint() end)
+    b:SetScript("OnClick", function(self)
+        if self.key then UI.OpenBook(self.key) end
+    end)
+    b.Paint = function(self)
+        local c = self.key and INK or FADED
+        self.fs:SetTextColor(c[1], c[2], c[3])
+    end
+    return b
+end
+
+-- A line laid out by FlowParts: words in faded ink, names in dark ink with a
+-- dotted underline, and each name opens that journal when clicked.
+local function DrawFlow(pageFrame, line)
+    local layout = line.layout
+    for r, row in ipairs(layout.rows) do
+        local left = math.floor((PAGE_W - row.width) / 2)
+        local top = line.y + (r - 1) * layout.lineH
+        for _, t in ipairs(row.tokens) do
+            local b = Pooled(pageFrame.tokens, function() return MakeToken(pageFrame) end)
+            ApplyStyle(b.fs, line.style)
+            b.fs:SetWidth(t.w + 2)
+            b.fs:SetText(t.text)
+            b.key = t.key
+            b:Paint()
+            b:EnableMouse(t.key ~= nil)
+            b:ClearAllPoints()
+            b:SetPoint("TOPLEFT", pageFrame, "TOPLEFT", left + t.x, -top)
+            b:SetSize(t.w + 2, layout.lineH)
+            if t.key then
+                local underY = top + layout.lineH - UNDERLINE_ROOM + 1
+                for x = 0, t.w - 2, 4 do
+                    local d = Pooled(pageFrame.dots, function() return pageFrame:CreateTexture(nil, "ARTWORK") end)
+                    d:ClearAllPoints()
+                    d:SetPoint("TOPLEFT", pageFrame, "TOPLEFT", left + t.x + x, -underY)
+                    d:SetSize(2, 1)
+                    SetColor(d, FADED[1], FADED[2], FADED[3], 0.7)
+                end
+            end
+        end
+    end
+end
+
 local function RenderPage(pageFrame, page, pageNumber)
     for _, fs in ipairs(pageFrame.lines) do fs:Hide() end
+    ResetPool(pageFrame.rules)
+    ResetPool(pageFrame.tokens)
+    ResetPool(pageFrame.dots)
     if page then
         for i, line in ipairs(page) do
-            local fs = GetLine(pageFrame, i)
-            ApplyStyle(fs, line.style)
-            fs:ClearAllPoints()
-            fs:SetPoint("TOPLEFT", pageFrame, "TOPLEFT", 0, -line.y)
-            fs:SetWidth(PAGE_W)
-            fs:SetText(line.text)
-            fs:Show()
+            if line.style == "rule" then
+                DrawRule(pageFrame, line.y)
+            elseif line.layout then
+                DrawFlow(pageFrame, line)
+            else
+                local fs = GetLine(pageFrame, i)
+                ApplyStyle(fs, line.style)
+                fs:ClearAllPoints()
+                fs:SetPoint("TOPLEFT", pageFrame, "TOPLEFT", 0, -line.y)
+                fs:SetWidth(PAGE_W)
+                fs:SetText(line.text)
+                fs:Show()
+            end
         end
         pageFrame.number:SetText("~ " .. Narrator.Roman(pageNumber) .. " ~")
     else
@@ -390,6 +535,7 @@ local function CreateBook()
         p:SetSize(PAGE_W, PAGE_H)
         p:SetPoint("TOPLEFT", f, "TOPLEFT", xs[i], PAGE_TOP)
         p.lines = {}
+        p.rules, p.tokens, p.dots = { used = 0 }, { used = 0 }, { used = 0 }
         p.number = p:CreateFontString(nil, "ARTWORK")
         ApplyStyle(p.number, "meta")
         p.number:SetPoint("TOP", p, "BOTTOM", 0, -6)
@@ -485,7 +631,7 @@ function UI.BuildExportText()
         if b.pageBreak then
             out[#out + 1] = "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
             out[#out + 1] = ""
-        elseif b.style ~= "spacer" then
+        elseif b.style ~= "spacer" and b.style ~= "rule" then
             local text = PlainText(b.text or "")
             if b.style == "bookTitle" or b.style == "chapterTitle" then
                 text = text:upper()
@@ -628,13 +774,29 @@ function UI.ShelfLine()
     if #others == 0 then return nil end
     local names = {}
     for i, o in ipairs(others) do
-        if i > 5 then names[#names + 1] = (#others - 5) .. " more"; break end
-        names[#names + 1] = BookLabel(o.char)
+        if i > 5 then names[#names + 1] = { text = (#others - 5) .. " more" }; break end
+        names[#names + 1] = { text = BookLabel(o.char), key = o.key }
     end
-    local list = #names == 1 and names[1]
-        or (table.concat(names, ", ", 1, #names - 1) .. " and " .. names[#names])
-    local hint = IsOwnBook() and "/chronicle book <name> to read one." or "/chronicle book me to return to thine own."
-    return "Also upon this shelf: the journals of " .. list .. ". " .. hint
+    local hint = IsOwnBook() and "Click a name to read that journal."
+        or "/chronicle book me to return to thine own."
+
+    -- The same sentence as plain text (for export and reading aloud) and as
+    -- parts, so the page can underline the names and make them clickable.
+    local parts = { { text = "Also upon this shelf: the journals of" } }
+    local plain = {}
+    for i, n in ipairs(names) do
+        if i > 1 and i == #names then
+            parts[#parts + 1] = { text = "and" }
+        end
+        parts[#parts + 1] = n
+        plain[#plain + 1] = n.text
+        if i < #names - 1 then parts[#parts + 1] = { text = ",", glue = true } end
+    end
+    parts[#parts + 1] = { text = ".", glue = true }
+    parts[#parts + 1] = { text = hint }
+    local list = #plain == 1 and plain[1]
+        or (table.concat(plain, ", ", 1, #plain - 1) .. " and " .. plain[#plain])
+    return "Also upon this shelf: the journals of " .. list .. ". " .. hint, parts
 end
 
 function UI.ListShelf()
@@ -695,7 +857,7 @@ end
 
 -- The text of the book from a given spread to the end, paragraph by
 -- paragraph, tagged with the spread each one is on (for reading aloud).
-local SKIP_ALOUD = { contents = true, heading = true, spacer = true }
+local SKIP_ALOUD = { contents = true, heading = true, spacer = true, rule = true }
 
 function UI.GetReadQueue(fromSpread)
     if not book then UI.Open(false) end

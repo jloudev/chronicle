@@ -172,8 +172,8 @@ All the jokes live in `Flavor.lua`, so it's easy to add your own.
 ### Several characters
 
 Every character keeps their own journal (and their own epithet), saved per character and realm. The title
-page lists the others on your **bookshelf**, and `/chronicle book <name>` opens one from any character,
-read aloud in a voice that suits that character. `/chronicle book me` (or just `/chronicle`) goes back to your own.
+page lists the others on your **bookshelf**, set between two ruled lines with each name underlined. Click a
+name (or type `/chronicle book <name>`) to open that journal, read aloud in a voice that suits that character. `/chronicle book me` (or just `/chronicle`) goes back to your own.
 
 ### Chapters
 
