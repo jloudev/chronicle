@@ -384,6 +384,118 @@ handlers.CHAT_MSG_SKILL = function(msg)
 end
 
 ---------------------------------------------------------------------------
+-- Quests: counted rather than written up one by one (there are hundreds),
+-- with an entry at milestones and when the quest log fills up.
+---------------------------------------------------------------------------
+
+local QUEST_MILESTONES = {
+    [1] = true, [10] = true, [25] = true, [50] = true, [100] = true,
+    [250] = true, [500] = true, [750] = true, [1000] = true,
+}
+
+local completingTitle -- the quest whose reward window is open
+
+local function QuestTitle(questID)
+    if Usable(questID) and type(C_QuestLog) == "table" then
+        local title = CleanString(SafeCall(C_QuestLog.GetTitleForQuestID, questID))
+            or CleanString(SafeCall(C_QuestLog.GetQuestInfo, questID))
+        if title then return title end
+    end
+    return completingTitle
+end
+
+-- Count quests finished before Chronicle was installed, so the milestones
+-- carry on from the real number instead of starting again at one.
+local function SeedQuests()
+    local c = Chronicle.char
+    if not c or c.questsDone then return end
+    local done
+    if type(C_QuestLog) == "table" then
+        local ids = SafeCall(C_QuestLog.GetAllCompletedQuestIDs)
+        if type(ids) == "table" then done = #ids end
+    end
+    if not done then
+        local map = SafeCall(GetQuestsCompleted)
+        if type(map) == "table" then
+            done = 0
+            for _ in pairs(map) do done = done + 1 end
+        end
+    end
+    c.questsDone = done or 0
+end
+
+handlers.QUEST_COMPLETE = function()
+    completingTitle = CleanString(SafeCall(GetTitleText))
+end
+
+handlers.QUEST_TURNED_IN = function(questID)
+    local c, chapter = Chronicle.char, Chronicle.currentChapter
+    if not c or not Chronicle.ready then return end
+    local title = QuestTitle(questID)
+    completingTitle = nil
+    c.questsDone = (c.questsDone or 0) + 1
+    if chapter then chapter.questsDone = (chapter.questsDone or 0) + 1 end
+    if QUEST_MILESTONES[c.questsDone] then
+        Chronicle.AddEntry("quest", { count = c.questsDone, title = title })
+    end
+end
+
+handlers.QUEST_ACCEPTED = function()
+    local chapter = Chronicle.currentChapter
+    if not chapter or not Chronicle.ready then return end
+    chapter.questsTaken = (chapter.questsTaken or 0) + 1
+    local _, numQuests = SafeCall(GetNumQuestLogEntries)
+    local max = tonumber(MAX_QUESTS) or 20
+    if type(numQuests) == "number" and numQuests >= max and not chapter.questLogFull then
+        chapter.questLogFull = true
+        Chronicle.AddEntry("questLogFull", { count = numQuests })
+    end
+end
+
+---------------------------------------------------------------------------
+-- Merchants: what a visit earned or cost, and the repair bill
+---------------------------------------------------------------------------
+
+local BIG_SALE_MIN = 5 * 10000 -- a record sale must be at least 5 gold to be written up
+local merchant -- money and repair cost when the merchant window opened
+
+handlers.MERCHANT_SHOW = function()
+    merchant = {
+        money = SafeCall(GetMoney),
+        repair = SafeCall(GetRepairAllCost) or 0,
+    }
+end
+
+handlers.MERCHANT_CLOSED = function()
+    local visit = merchant
+    merchant = nil -- this event can fire twice
+    local c, chapter = Chronicle.char, Chronicle.currentChapter
+    if not visit or type(visit.money) ~= "number" or not c or not chapter or not Chronicle.ready then return end
+    local now = SafeCall(GetMoney)
+    if type(now) ~= "number" then return end
+
+    -- Repairs: whatever the repair bill went down by was paid.
+    local repairNow = SafeCall(GetRepairAllCost) or 0
+    local repaired = 0
+    if type(visit.repair) == "number" and type(repairNow) == "number" and repairNow < visit.repair then
+        repaired = visit.repair - repairNow
+        chapter.repairSpent = (chapter.repairSpent or 0) + repaired
+    end
+
+    -- The rest is selling and buying.
+    local trade = now - visit.money + repaired
+    if trade > 0 then
+        chapter.merchantGain = (chapter.merchantGain or 0) + trade
+        if trade >= BIG_SALE_MIN and trade > (c.bestSale or 0) * 1.5 then
+            c.bestSale = trade
+            Chronicle.AddEntry("bigSale", { copper = trade })
+        end
+    elseif trade < 0 then
+        chapter.merchantSpent = (chapter.merchantSpent or 0) - trade
+    end
+end
+
+---------------------------------------------------------------------------
 -- Achievements (only if this client has them)
 ---------------------------------------------------------------------------
 
@@ -516,6 +628,7 @@ end
 
 handlers.PLAYER_LOGIN = function()
     Chronicle.OnLogin()
+    pcall(SeedQuests)
     -- Gold already in the purse at login isn't a new milestone.
     pcall(CheckMoney, false)
     playerGUID = SafeCall(UnitGUID, "player")

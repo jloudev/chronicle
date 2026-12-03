@@ -337,6 +337,7 @@ local TYPE_SALT = {
     zone = 3, level = 7, death = 11, loot = 13, achievement = 17,
     mount = 19, pet = 23, group = 29, diary = 31,
     haunt = 37, wealth = 41, reunion = 43, profession = 47,
+    quest = 53, questLogFull = 59, bigSale = 61,
 }
 
 local function OrdinalLevel(n)
@@ -395,6 +396,19 @@ local CARDINALS = {
 
 local function Cardinal(n)
     return CARDINALS[n] or tostring(n)
+end
+
+-- "3 gold and 20 silver" (copper is beneath the notice of this journal).
+local function MoneyWords(copper)
+    copper = math.abs(math.floor(copper or 0))
+    local gold = math.floor(copper / 10000)
+    local silver = math.floor((copper % 10000) / 100)
+    if gold > 0 and silver > 0 then
+        return Cardinal(gold) .. " gold and " .. Cardinal(silver) .. " silver"
+    elseif gold > 0 then
+        return Cardinal(gold) .. " gold"
+    end
+    return Cardinal(silver) .. " silver"
 end
 
 -- "but once", "twice", "four times"
@@ -630,6 +644,20 @@ function Narrator.Narrate(entry, hour, ctx)
         local base = Fill(PickFresh(ctx, pool, seed), v)
         return Join(base, Aside(ctx, Flavor.professionAside[d.skill or ""], seed + 3, 0.6))
 
+    elseif t == "quest" then
+        v.quest = d.title and ("\"" .. d.title .. "\"") or "a task whose name escapes me"
+        local pool = Flavor.questMilestone[tonumber(d.count) or 0]
+        local text = Fill(pool and PickFresh(ctx, pool, seed) or "I completed {quest}.", v)
+        -- American style: commas and periods go inside the quotation marks.
+        return (text:gsub('"([%.,])', '%1"'))
+
+    elseif t == "questLogFull" then
+        return Fill(PickFresh(ctx, Flavor.questLogFull, seed), v)
+
+    elseif t == "bigSale" then
+        v.money = MoneyWords(tonumber(d.copper) or 0)
+        return Fill(PickFresh(ctx, Flavor.bigSale, seed), v)
+
     elseif t == "reunion" then
         v.names = JoinNames(d.names or {})
         return Fill(PickFresh(ctx, Flavor.reunion, seed), v)
@@ -667,9 +695,19 @@ local THEME_WEIGHT = {
     wealth = { "loot", 1.0 },
     reunion = { "group", 1.2 },
     profession = { "craft", 1.0 },
+    quest = { "quest", 1.0 },
+    questLogFull = { "quest", 0.5 },
+    bigSale = { "loot", 1.0 },
 }
 
 local TITLES = {
+    quest = {
+        "Of Errands and Their Rewards",
+        "Wherein I Was Most Helpful",
+        "Ten Bear Rumps, and Other Tasks",
+        "The Questgiver's Favorite",
+        "Of Strangers in Need, and There Were Many",
+    },
     craft = {
         "Of Honest Work and Sore Hands",
         "Wherein I Learned a Trade",
@@ -770,6 +808,7 @@ function Narrator.Tally(chapter)
     for _, e in ipairs(chapter.entries or {}) do
         tally[e.type] = (tally[e.type] or 0) + 1
     end
+    tally.questDone = tonumber(chapter.questsDone) or nil
     return tally
 end
 
@@ -782,6 +821,12 @@ local function ChapterTheme(chapter)
             scores[tw[1]] = (scores[tw[1]] or 0) + tw[2]
             total = total + tw[2]
         end
+    end
+    -- Quests are counted rather than written up, so weigh the count.
+    local quests = tonumber(chapter.questsDone) or 0
+    if quests > 0 then
+        scores.quest = (scores.quest or 0) + quests * 0.25
+        total = total + quests * 0.25
     end
 
     local theme, best = "quiet", 0
@@ -928,6 +973,7 @@ end
 local TALLY_ORDER = {
     { "zone", "new land", "new lands" },
     { "level", "level gained", "levels gained" },
+    { "questDone", "quest completed", "quests completed" },
     { "loot", "treasure", "treasures" },
     { "achievement", "honor", "honors" },
     { "mount", "steed", "steeds" },
@@ -955,18 +1001,6 @@ function Narrator.TallyLine(chapter)
     return table.concat(parts, ", ")
 end
 
--- "3 gold and 20 silver" (copper is beneath the notice of this journal).
-local function MoneyWords(copper)
-    copper = math.abs(math.floor(copper or 0))
-    local gold = math.floor(copper / 10000)
-    local silver = math.floor((copper % 10000) / 100)
-    if gold > 0 and silver > 0 then
-        return Cardinal(gold) .. " gold and " .. Cardinal(silver) .. " silver"
-    elseif gold > 0 then
-        return Cardinal(gold) .. " gold"
-    end
-    return Cardinal(silver) .. " silver"
-end
 
 -- The last /diary line of a chapter, if short enough to quote.
 local function LastDiaryLine(chapter)
@@ -1017,16 +1051,39 @@ function Narrator.ChapterEpilogue(chapter, isCurrent)
     end
 
     -- The day's takings: only for a gain or loss of at least a gold piece.
+    -- A big repair bill or a good day at the merchants is mentioned instead.
     local money
+    local GOLD = 10000
+    local repairs = tonumber(chapter.repairSpent) or 0
+    local sold = tonumber(chapter.merchantGain) or 0
+    local seedM = chapter.endTime
     if chapter.moneyStart and chapter.moneyEnd then
         local delta = chapter.moneyEnd - chapter.moneyStart
-        if math.abs(delta) >= 10000 then
+        local vars = { money = MoneyWords(delta), repair = MoneyWords(repairs), sold = MoneyWords(sold) }
+        if chapter.moneyEnd < 100 and (tonumber(chapter.startLevel) or 0) >= 10 then
+            money = Fill(Pick(Flavor.money.broke, seedM), vars)
+        elseif repairs >= GOLD and delta < 0 then
+            money = Fill(Pick(Flavor.money.repairs, seedM), vars)
+        elseif sold >= GOLD and delta > 0 then
+            money = Fill(Pick(Flavor.money.merchant, seedM), vars)
+        elseif math.abs(delta) >= GOLD then
             local pool = delta > 0 and Flavor.money.gain or Flavor.money.loss
-            money = Fill(Pick(pool, chapter.endTime), { money = MoneyWords(delta) })
+            money = Fill(Pick(pool, seedM), vars)
         end
     end
 
-    return Join(closing, quote, money, length)
+    -- Quests: a busy day, or one spent collecting tasks rather than doing them.
+    local questLine
+    local done, taken = tonumber(chapter.questsDone) or 0, tonumber(chapter.questsTaken) or 0
+    local qv = { done = Cardinal(done), Done = Capitalize(Cardinal(done)),
+        taken = Cardinal(taken), Taken = Capitalize(Cardinal(taken)) }
+    if taken >= 8 and taken - done >= 5 then
+        questLine = Fill(Pick(Flavor.questDay.hoarder, seedM), qv)
+    elseif done >= 10 then
+        questLine = Fill(Pick(Flavor.questDay.busy, seedM), qv)
+    end
+
+    return Join(closing, quote, questLine, money, length)
 end
 
 -- The hero's epithet, earned from the whole journal ("the Oft-Slain").
@@ -1037,7 +1094,8 @@ function Narrator.Epithet()
         if c.epithet == "none" then return nil end
         return c.epithet
     end
-    local stats = { death = 0, loot = 0, zone = 0, group = 0, diary = 0, level = 0, profession = 0 }
+    local stats = { death = 0, loot = 0, zone = 0, group = 0, diary = 0, level = 0, profession = 0,
+        quests = tonumber(c and c.questsDone) or 0 }
     local entries = 0
     for _, ch in ipairs((c and c.chapters) or {}) do
         for _, e in ipairs(ch.entries or {}) do
