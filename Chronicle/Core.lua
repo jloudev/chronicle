@@ -213,6 +213,13 @@ function Chronicle.AddEntry(entryType, data)
 
     table.insert(chapter.entries, entry)
 
+    -- Optionally speak the new moment aloud straight away.
+    local settings = ChronicleDB.settings
+    if settings and settings.narrateLive and ns.Speech and ns.Speech.IsAvailable()
+        and not ns.Speech.IsReading() then
+        pcall(ns.Speech.Read, { { text = ns.Narrator.EntryText(entry) } }, true)
+    end
+
     if ns.UI and ns.UI.OnEntryAdded then
         pcall(ns.UI.OnEntryAdded)
     end
@@ -250,6 +257,9 @@ SlashCmdList["CHRONICLE"] = function(msg)
         Chronicle.Print("/chronicle - open or close your storybook")
         Chronicle.Print("/chronicle latest - open the book at the current chapter")
         Chronicle.Print("/chronicle export - copy the whole book out as plain text")
+        Chronicle.Print("/chronicle read - read the book aloud from the open page;  /chronicle hush - stop")
+        Chronicle.Print("/chronicle narrate on|off - speak each new moment aloud as it happens")
+        Chronicle.Print("/chronicle voice slow|normal|fast - how quickly the reader speaks")
         Chronicle.Print("/diary <text> - write your own line in the current chapter")
         return
     end
@@ -261,6 +271,33 @@ SlashCmdList["CHRONICLE"] = function(msg)
         ns.UI.Open(true)
     elseif msg == "export" or msg == "copy" then
         ns.UI.OpenExport()
+    elseif msg == "read" or msg == "speak" then
+        ns.UI.ReadAloud()
+    elseif msg == "hush" or msg == "stop" then
+        ns.Speech.Stop()
+    elseif msg:match("^narrate") then
+        local arg = msg:match("^narrate%s+(%a+)")
+        ChronicleDB.settings = ChronicleDB.settings or {}
+        if arg == "on" then
+            ChronicleDB.settings.narrateLive = true
+        elseif arg == "off" then
+            ChronicleDB.settings.narrateLive = false
+        else
+            ChronicleDB.settings.narrateLive = not ChronicleDB.settings.narrateLive
+        end
+        if ChronicleDB.settings.narrateLive and not ns.Speech.IsAvailable() then
+            Chronicle.Print("This client has no text-to-speech, so nothing can be spoken.")
+        end
+        Chronicle.Print("Speaking new moments aloud: " .. (ChronicleDB.settings.narrateLive and "on" or "off"))
+    elseif msg:match("^voice") then
+        local rates = { slow = -4, normal = 0, fast = 4 }
+        local rate = rates[msg:match("^voice%s+(%a+)") or ""]
+        if rate then
+            ns.Speech.SetRate(rate)
+            Chronicle.Print("The reader will now speak " .. msg:match("^voice%s+(%a+)") .. ".")
+        else
+            Chronicle.Print("Usage: /chronicle voice slow|normal|fast")
+        end
     else
         ns.UI.Toggle()
     end

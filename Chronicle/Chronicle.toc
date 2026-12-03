@@ -16,3 +16,4 @@ Core.lua
 Narrator.lua
 Events.lua
 UI.lua
+Speech.lua
