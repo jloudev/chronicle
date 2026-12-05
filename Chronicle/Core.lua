@@ -101,10 +101,50 @@ local function InitDB()
     ChronicleDB.chars = ChronicleDB.chars or {}
 end
 
+local UNKNOWN_REALM = "Unknown Realm"
+
+-- The realm's name, from whichever of the game's realm functions answers.
+local function RealmName()
+    local realm = Chronicle.CleanString(Chronicle.SafeCall(GetRealmName))
+        or Chronicle.CleanString(select(2, Chronicle.SafeCall(UnitFullName, "player")))
+        or Chronicle.CleanString(Chronicle.SafeCall(GetNormalizedRealmName))
+    return realm
+end
+
 local function GetCharKey()
     local name = Chronicle.CleanString(Chronicle.SafeCall(UnitName, "player")) or "Unknown"
-    local realm = Chronicle.CleanString(Chronicle.SafeCall(GetRealmName)) or "Unknown Realm"
+    local realm = RealmName() or UNKNOWN_REALM
     return name .. "-" .. realm, name, realm
+end
+
+function Chronicle.KnowsRealm(c)
+    return c and c.realm and c.realm ~= UNKNOWN_REALM
+end
+
+-- If the realm wasn't known at login, try again later, and move this
+-- character's journal from "Name-Unknown Realm" to its proper place.
+function Chronicle.FixRealm()
+    local c = Chronicle.char
+    if not c or Chronicle.KnowsRealm(c) then return end
+    local realm = RealmName()
+    if not realm then return end
+    local oldKey = Chronicle.charKey
+    local newKey = (c.name or "Unknown") .. "-" .. realm
+    local existing = ChronicleDB.chars[newKey]
+    if existing and existing ~= c then
+        -- Both exist: fold this session's chapters into the proper journal.
+        for _, ch in ipairs(c.chapters or {}) do table.insert(existing.chapters, ch) end
+        table.sort(existing.chapters, function(a, b) return (a.startTime or 0) < (b.startTime or 0) end)
+        c = existing
+    end
+    c.realm = realm
+    ChronicleDB.chars[oldKey] = nil
+    ChronicleDB.chars[newKey] = c
+    if ChronicleDB.exports and ChronicleDB.exports[oldKey] then
+        ChronicleDB.exports[newKey] = ChronicleDB.exports[oldKey]
+        ChronicleDB.exports[oldKey] = nil
+    end
+    Chronicle.char, Chronicle.charKey = c, newKey
 end
 
 local function InitChar()

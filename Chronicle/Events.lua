@@ -679,6 +679,7 @@ end
 local companionsSeeded = false
 
 handlers.PLAYER_ENTERING_WORLD = function()
+    pcall(Chronicle.FixRealm)
     if not playerGUID then
         playerGUID = SafeCall(UnitGUID, "player")
         if not Usable(playerGUID) then playerGUID = nil end
