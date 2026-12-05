@@ -201,9 +201,15 @@ Chronicle/
   Media/
     BookSpread.tga  the aged two-page book texture, with its soft shadow
     BookPage.tga    a single loose page, for the export window
+    Icon.tga        the addon's icon in the AddOns list
 tools/
   make_book_texture.py   regenerates both book textures in Media/ (Python 3 + Pillow + NumPy)
+  make_icon.py           redraws the icon (Media/Icon.tga and listing/icon.png)
 ```
 
 Entries are worded when the book is drawn, not when they're recorded, so changing the templates in
 `Narrator.lua` rewrites old entries too. Your `/diary` lines are always kept exactly as you wrote them.
+
+## License
+
+MIT. See `LICENSE`.
