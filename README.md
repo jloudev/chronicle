@@ -234,9 +234,10 @@ Chronicle/
   UI.lua          the book frame and the export window
   Speech.lua      reading aloud (text-to-speech)
   Media/
-    BookSpread.tga  the aged two-page book texture
+    BookSpread.tga  the aged two-page book texture, with its soft shadow
+    BookPage.tga    a single loose page, for the export window
 tools/
-  make_book_texture.py   regenerates Media/BookSpread.tga (Python 3 + Pillow + NumPy)
+  make_book_texture.py   regenerates both book textures in Media/ (Python 3 + Pillow + NumPy)
 ```
 
 Entries are worded when the book is drawn, not when they're recorded, so changing the templates in

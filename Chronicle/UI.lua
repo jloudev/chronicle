@@ -36,8 +36,12 @@ local PAGE_LEFT_X = 52          -- left page x offset
 local PAGE_RIGHT_X = FRAME_W - 52 - PAGE_W
 
 local BOOK_TEXTURE = "Interface\\AddOns\\Chronicle\\Media\\BookSpread"
+local PAGE_TEXTURE = "Interface\\AddOns\\Chronicle\\Media\\BookPage"
 
+-- Morpheus (the old carved letters) for titles; Friz Quadrata, the font of
+-- WoW's own quest text, for everything meant to be read at length.
 local FONT_OLD = "Fonts\\MORPHEUS.TTF"
+local FONT_TEXT = "Fonts\\FRIZQT__.TTF"
 
 local INK = { 0.20, 0.11, 0.04 }
 local FADED = { 0.42, 0.28, 0.14 }
@@ -45,16 +49,16 @@ local HOVER = { 0.55, 0.12, 0.05 }
 
 local STYLES = {
     bookTitle    = { size = 27, color = INK,   justify = "CENTER", after = 6 },
-    subtitle     = { size = 13, color = FADED, justify = "CENTER", after = 14 },
+    subtitle     = { size = 12, color = FADED, justify = "CENTER", after = 14, font = FONT_TEXT },
     chapterLabel = { size = 14, color = FADED, justify = "CENTER", after = 2 },
     chapterTitle = { size = 21, color = INK,   justify = "CENTER", after = 6 },
     heading      = { size = 18, color = INK,   justify = "CENTER", after = 8 },
-    meta         = { size = 12, color = FADED, justify = "CENTER", after = 12 },
-    metaLeft     = { size = 12, color = FADED, justify = "LEFT",   after = 10 },
-    body         = { size = 14, color = INK,   justify = "LEFT",   after = 10 },
-    contents     = { size = 13, color = INK,   justify = "LEFT",   after = 5 },
-    spacer       = { size = 10, color = INK,   justify = "LEFT",   after = 10 },
-    shelf        = { size = 12, color = FADED, justify = "CENTER", after = 8 },
+    meta         = { size = 11, color = FADED, justify = "CENTER", after = 12, font = FONT_TEXT },
+    metaLeft     = { size = 11, color = FADED, justify = "LEFT",   after = 10, font = FONT_TEXT },
+    body         = { size = 13, color = INK,   justify = "LEFT",   after = 10, font = FONT_TEXT },
+    contents     = { size = 12, color = INK,   justify = "LEFT",   after = 5,  font = FONT_TEXT },
+    spacer       = { size = 10, color = INK,   justify = "LEFT",   after = 10, font = FONT_TEXT },
+    shelf        = { size = 11, color = FADED, justify = "CENTER", after = 8,  font = FONT_TEXT },
     rule         = { size = 10, color = FADED, justify = "CENTER", after = 8 },
     button       = { size = 15, color = INK,   justify = "CENTER", after = 0 },
 }
@@ -63,7 +67,8 @@ local function ApplyStyle(fs, style)
     local s = STYLES[style] or STYLES.body
     -- Font object first as a fallback, in case the font file is ever missing.
     if GameFontHighlight then fs:SetFontObject(GameFontHighlight) end
-    fs:SetFont(FONT_OLD, s.size, "")
+    fs:SetFont(s.font or FONT_OLD, s.size, "")
+    if fs.SetSpacing then fs:SetSpacing(s.font and 2 or 0) end
     fs:SetTextColor(s.color[1], s.color[2], s.color[3])
     fs:SetJustifyH(s.justify)
     fs:SetJustifyV("TOP")
@@ -125,7 +130,7 @@ local function BuildBlocks()
     if c and c.race then who[#who + 1] = c.race end
     if c and c.class then who[#who + 1] = c.class end
     if #who > 0 then desc = desc .. ", " .. table.concat(who, " ") end
-    if c and c.realm then desc = desc .. " of " .. c.realm end
+    if Chronicle.KnowsRealm(c) then desc = desc .. " of " .. c.realm end
     local level = IsOwnBook() and Chronicle.SafeCall(UnitLevel, "player") or (c and c.level)
     if level then desc = desc .. ", now of level " .. level end
     add("subtitle", desc)
@@ -489,17 +494,23 @@ local function GoToLatest()
     spread = 1
 end
 
-local function AddBookArt(f, texCoords)
-    -- Plain parchment color underneath, in case the texture fails to load.
+-- The art reaches ART_MARGIN past the frame on every side: that strip holds
+-- the soft shadow the book casts, so it fades into the world instead of
+-- ending in a hard rectangle.
+local ART_MARGIN = 24
+
+local function AddBookArt(f, texture)
+    -- Plain parchment color under the pages, in case the texture fails to load.
     local fallback = f:CreateTexture(nil, "BACKGROUND", nil, -8)
-    fallback:SetAllPoints()
+    fallback:SetPoint("TOPLEFT", 22, -18)
+    fallback:SetPoint("BOTTOMRIGHT", -22, 18)
     SetColor(fallback, 0.85, 0.75, 0.55)
 
     -- The aged book: leather cover, ragged burned pages, stains, spine.
     local art = f:CreateTexture(nil, "BACKGROUND", nil, -7)
-    art:SetAllPoints()
-    art:SetTexture(BOOK_TEXTURE)
-    if texCoords then art:SetTexCoord(unpack(texCoords)) end
+    art:SetPoint("TOPLEFT", -ART_MARGIN, ART_MARGIN)
+    art:SetPoint("BOTTOMRIGHT", ART_MARGIN, -ART_MARGIN)
+    art:SetTexture(texture or BOOK_TEXTURE)
 end
 
 local function MakeMovable(f)
@@ -654,7 +665,7 @@ local function CreateExportFrame()
     MakeMovable(f)
     f:Hide()
 
-    AddBookArt(f, { 0.5, 1, 0, 1 }) -- just the right-hand page
+    AddBookArt(f, PAGE_TEXTURE) -- a single loose page
 
     local title = f:CreateFontString(nil, "ARTWORK")
     ApplyStyle(title, "chapterTitle")
@@ -678,7 +689,7 @@ local function CreateExportFrame()
     edit:SetAutoFocus(false)
     if edit.SetMaxLetters then edit:SetMaxLetters(0) end
     edit:SetFontObject(ChatFontNormal or GameFontHighlight)
-    edit:SetFont(FONT_OLD, 13, "")
+    edit:SetFont(FONT_TEXT, 12, "")
     edit:SetTextColor(INK[1], INK[2], INK[3])
     edit:SetWidth(380)
     edit:SetScript("OnEscapePressed", function() f:Hide() end)
@@ -763,7 +774,7 @@ end
 
 local function BookLabel(c)
     local label = c.name or "?"
-    if Chronicle.char and c.realm ~= Chronicle.char.realm then label = label .. " of " .. (c.realm or "?") end
+    if Chronicle.char and Chronicle.KnowsRealm(c) and c.realm ~= Chronicle.char.realm then label = label .. " of " .. c.realm end
     if c.class then label = label .. " (" .. c.class .. ")" end
     return label
 end
