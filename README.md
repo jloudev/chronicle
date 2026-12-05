@@ -111,7 +111,7 @@ with real time, in-game time, zone, subzone and your level.
 | --- | --- |
 | First visit to a zone | `ZONE_CHANGED_NEW_AREA` / `PLAYER_ENTERING_WORLD`, once per zone name |
 | Level up | `PLAYER_LEVEL_UP` (10, 20, … and the level cap get special lines) |
-| Death | `PLAYER_DEAD`. The killer (or falling, drowning, lava…) comes from the last damage you took in the combat log within 10 seconds. If the combat log isn't available, the death is still recorded without a culprit. |
+| Death | `PLAYER_DEAD`. On WoW: Forever, addons may not read the combat log, so the killer is the hostile creature you had targeted, and drowning or swimming too far out are read from the breath and fatigue bars. On clients that still allow the combat log, the killer (or falling, drowning, lava…) comes from the last damage you took there within 10 seconds. With neither, the death is still recorded without a culprit. |
 | Rare-or-better loot | `CHAT_MSG_LOOT`, your own loot, items you receive and items you create, quality Rare (blue) or above |
 | Achievements | `ACHIEVEMENT_EARNED`, **only if the client has achievements** (Classic-era clients usually don't; then nothing happens) |
 | New mounts and pets | Uses the mount/pet journal or companion spellbook if the client has one. Otherwise falls back to spotting a mount or companion-pet *item* arriving in your bags. |
