@@ -144,9 +144,13 @@ local function Score(voice, wantSex, lang, region)
     end
 
     -- Neural voices (Windows "Natural"/"Online" ones, e.g. via the
-    -- NaturalVoiceSAPIAdapter) sound far less robotic than the old ones.
-    if lower:find("natural") or lower:find("neural") or lower:find("online") then
+    -- NaturalVoiceSAPIAdapter; macOS "Premium" and "Enhanced" downloads)
+    -- sound far less robotic than the old ones.
+    if lower:find("natural") or lower:find("neural") or lower:find("online")
+        or lower:find("premium") then
         score = score + 8
+    elseif lower:find("enhanced") then
+        score = score + 6
     end
 
     if lang == "en" then
