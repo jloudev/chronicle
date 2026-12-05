@@ -101,6 +101,13 @@ end
 ---------------------------------------------------------------------------
 
 -- Who last hurt us, taken from the combat log when the client allows it.
+-- Newer clients (WoW: Forever included) forbid addons the combat log: even
+-- registering for it brings up "blocked from an action only available to the
+-- Blizzard UI". Those clients have secret values (issecretvalue), so on them
+-- we don't touch the combat log at all, and guess the killer from the
+-- player's target instead.
+local COMBAT_LOG_ALLOWED = type(issecretvalue) ~= "function"
+    and type(CombatLogGetCurrentEventInfo) == "function"
 -- Reused table, so no garbage per combat-log event.
 local lastHit = { t = 0 }
 local HIT_MEMORY_SECONDS = 10
@@ -141,11 +148,37 @@ local function HandleCombatLog()
     end
 end
 
-handlers.COMBAT_LOG_EVENT_UNFILTERED = function()
-    if not playerGUID or type(CombatLogGetCurrentEventInfo) ~= "function" then return end
-    -- Swallow errors here: this fires constantly, and a restricted value
-    -- should cost us a killer name, never a Lua error popup.
-    pcall(HandleCombatLog)
+if COMBAT_LOG_ALLOWED then
+    handlers.COMBAT_LOG_EVENT_UNFILTERED = function()
+        if not playerGUID then return end
+        -- Swallow errors here: this fires constantly, and a restricted value
+        -- should cost us a killer name, never a Lua error popup.
+        pcall(HandleCombatLog)
+    end
+end
+
+-- Breath and fatigue bars: dying while one is running means drowning or
+-- swimming too far out.
+local mirrorTimers = {}
+local MIRROR_ENV = { BREATH = "Drowning", EXHAUSTION = "Fatigue" }
+
+handlers.MIRROR_TIMER_START = function(timer)
+    timer = CleanString(timer)
+    if timer then mirrorTimers[timer] = true end
+end
+
+handlers.MIRROR_TIMER_STOP = function(timer)
+    timer = CleanString(timer)
+    if timer then mirrorTimers[timer] = nil end
+end
+
+-- Without the combat log: whatever hostile creature I had targeted.
+local function TargetKiller()
+    if not SafeCall(UnitExists, "target") then return nil end
+    local hostile = SafeCall(UnitCanAttack, "player", "target")
+    if not Usable(hostile) or not hostile then return nil end
+    local name = CleanString(SafeCall(UnitName, "target"))
+    if name and name ~= PlayerName() then return name end
 end
 
 handlers.PLAYER_DEAD = function()
@@ -153,6 +186,14 @@ handlers.PLAYER_DEAD = function()
     if lastHit.t > 0 and (GetTime() - lastHit.t) <= HIT_MEMORY_SECONDS then
         data.killer = lastHit.killer
         data.environment = lastHit.env
+    end
+    if not data.killer and not data.environment then
+        for timer, env in pairs(MIRROR_ENV) do
+            if mirrorTimers[timer] then data.environment = env end
+        end
+    end
+    if not data.killer and not data.environment then
+        data.killer = TargetKiller()
     end
     lastHit.killer, lastHit.env, lastHit.t = nil, nil, 0
     Chronicle.AddEntry("death", data)
