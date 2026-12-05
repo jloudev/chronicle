@@ -121,8 +121,58 @@ function Chronicle.KnowsRealm(c)
     return c and c.realm and c.realm ~= UNKNOWN_REALM
 end
 
--- If the realm wasn't known at login, try again later, and move this
--- character's journal from "Name-Unknown Realm" to its proper place.
+-- Fold one journal of a character into another (used when the same character
+-- was once saved under "Unknown Realm"): chapters in date order, every place
+-- and milestone either journal remembers, and the larger of any running count.
+local UNION = { "seenZones", "seenGroupmates", "seenCollect", "moneyMarks", "professionMarks" }
+local LARGEST = { "questsDone", "bestSale", "lastLogout", "level" }
+
+local function MergeJournal(into, from)
+    into.chapters = into.chapters or {}
+    for _, ch in ipairs(from.chapters or {}) do table.insert(into.chapters, ch) end
+    table.sort(into.chapters, function(a, b) return (a.startTime or 0) < (b.startTime or 0) end)
+    for _, field in ipairs(UNION) do
+        if type(from[field]) == "table" then
+            into[field] = into[field] or {}
+            for k, v in pairs(from[field]) do
+                if into[field][k] == nil then into[field][k] = v end
+            end
+        end
+    end
+    if type(from.zoneVisits) == "table" then
+        into.zoneVisits = into.zoneVisits or {}
+        for zone, n in pairs(from.zoneVisits) do into.zoneVisits[zone] = (into.zoneVisits[zone] or 0) + n end
+    end
+    if type(from.groupLast) == "table" then
+        into.groupLast = into.groupLast or {}
+        for who, t in pairs(from.groupLast) do into.groupLast[who] = math.max(into.groupLast[who] or 0, t) end
+    end
+    for _, field in ipairs(LARGEST) do
+        if type(from[field]) == "number" then into[field] = math.max(into[field] or 0, from[field]) end
+    end
+    for k, v in pairs(from) do
+        if into[k] == nil then into[k] = v end -- epithet, class, race and the like
+    end
+end
+
+-- Once the realm is known, move any journal this character kept under
+-- "Unknown Realm" into the proper one, so there is only ever one book.
+local function AdoptUnknownRealm(c, key)
+    if not Chronicle.KnowsRealm(c) then return end
+    local oldKey = (c.name or "Unknown") .. "-" .. UNKNOWN_REALM
+    local old = ChronicleDB.chars[oldKey]
+    if not old or old == c or oldKey == key then return end
+    MergeJournal(c, old)
+    ChronicleDB.chars[oldKey] = nil
+    if ChronicleDB.exports then
+        if ChronicleDB.exports[oldKey] and not ChronicleDB.exports[key] then
+            ChronicleDB.exports[key] = ChronicleDB.exports[oldKey]
+        end
+        ChronicleDB.exports[oldKey] = nil
+    end
+end
+
+-- If the realm wasn't known at login, try again at each loading screen.
 function Chronicle.FixRealm()
     local c = Chronicle.char
     if not c or Chronicle.KnowsRealm(c) then return end
@@ -132,10 +182,12 @@ function Chronicle.FixRealm()
     local newKey = (c.name or "Unknown") .. "-" .. realm
     local existing = ChronicleDB.chars[newKey]
     if existing and existing ~= c then
-        -- Both exist: fold this session's chapters into the proper journal.
-        for _, ch in ipairs(c.chapters or {}) do table.insert(existing.chapters, ch) end
-        table.sort(existing.chapters, function(a, b) return (a.startTime or 0) < (b.startTime or 0) end)
-        c = existing
+        -- Both exist: this journal joins the proper one.
+        existing.realm = realm
+        ChronicleDB.chars[oldKey] = c
+        Chronicle.char, Chronicle.charKey = existing, newKey
+        AdoptUnknownRealm(existing, newKey)
+        return
     end
     c.realm = realm
     ChronicleDB.chars[oldKey] = nil
@@ -170,6 +222,7 @@ local function InitChar()
     c.moneyMarks = c.moneyMarks or {}       -- gold milestones already reached
     c.seenCollect = c.seenCollect or {}
     c.chapters = c.chapters or {}
+    AdoptUnknownRealm(c, key)
     Chronicle.char = c
     Chronicle.charKey = key
     return c
