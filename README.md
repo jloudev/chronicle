@@ -77,6 +77,11 @@ with the voices installed on your computer. It's the same system the game uses f
   Hazel, a male Orc gets George (on a typical Windows install with those voices). `/chronicle voices`
   shows what it picked and why, `/chronicle voice <name>` picks one yourself, and `/chronicle voice game`
   uses the voice from the game's Text to Speech options instead.
+- **Better-sounding voices.** Chronicle prefers the newer, natural-sounding voices when you have them:
+  - **Windows:** install the free [NaturalVoiceSAPIAdapter](https://github.com/gexgd0419/NaturalVoiceSAPIAdapter),
+    which makes Windows' "Natural" voices available to games. Restart WoW afterwards.
+  - **Mac:** System Settings → Accessibility → Spoken Content → System voice → Manage Voices, and
+    download a **Premium** or **Enhanced** English voice (e.g. Daniel, Serena, Jamie). Restart WoW afterwards.
 - Speed and volume come from the game's **Text to Speech** options, if your client has them.
   `/chronicle voice slow|normal|fast` sets Chronicle's own speed.
 - **Plays nicely with [Spoken](https://github.com/rusty-key/spoken-wow).** If you have the Spoken addon
