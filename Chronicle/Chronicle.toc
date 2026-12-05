@@ -4,7 +4,7 @@
 ## Author: jessielouise
 ## Version: 1.0.0
 ## SavedVariables: ChronicleDB
-## IconTexture: Interface\Icons\INV_Misc_Book_09
+## IconTexture: Interface\AddOns\Chronicle\Media\Icon
 
 # 16001 is WoW: Forever's interface number (build 1.60.1). If the game ever calls Chronicle out of date, check with
 #   /dump select(4, GetBuildInfo())
