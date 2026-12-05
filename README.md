@@ -43,54 +43,15 @@ and put that number on the `## Interface:` line of `Chronicle.toc` (or tick *Loa
 | `/chronicle` (or `/chron`) | Open or close the storybook |
 | `/chronicle latest` | Open the book at the current chapter |
 | `/chronicle export` | Copy the whole book out as plain text (see below) |
-| `/chronicle read` | Read the book aloud from the open page (`/chronicle hush` stops) |
-| `/chronicle narrate on` / `off` | Speak each new moment aloud the instant it's recorded |
 | `/chronicle book` | List your other characters' journals |
 | `/chronicle book <name>` / `me` | Read another character's journal / go back to your own |
 | `/chronicle epithet <title>` / `auto` / `none` | Set the title you're known by (it's earned automatically otherwise) |
-| `/chronicle voices` | List the speech voices on your computer and show which one reads your book |
-| `/chronicle voice <name>` | Choose a voice by part of its name, e.g. `/chronicle voice hazel` |
-| `/chronicle voice auto` / `game` | Go back to automatic matching / use the game's own Text to Speech voice |
-| `/chronicle voice slow` / `normal` / `fast` | How quickly the reader speaks |
 | `/chronicle help` | List commands |
 | `/diary <text>` | Write your own line into the current chapter, e.g. `/diary Hogger cheated.` |
 
 In the book: **Turn back / Turn forth** turn the page (the mouse wheel works too), **Contents** jumps
-to the table of contents, **Read aloud** reads from the open page (it becomes **Hush** while reading),
-**Latest** jumps to the newest chapter, **Export** copies the book out.
+to the table of contents, **Latest** jumps to the newest chapter, **Export** copies the book out.
 Drag the book to move it; Escape or the **x** closes it.
-
-## Reading aloud
-
-Chronicle can read your journal back to you using the game's built-in text-to-speech, which speaks
-with the voices installed on your computer. It's the same system the game uses for its own
-"read chat aloud" accessibility option.
-
-- Click **Read aloud** in the book (or type `/chronicle read`). It reads paragraph by paragraph from
-  the page you're on and turns the pages itself to follow along. It skips the table of contents and the
-  times. Click **Hush**, close the book, or type `/chronicle hush` to stop.
-- `/chronicle narrate on` speaks each new moment as it happens ("I fell to Hogger. In fairness, Hogger
-  had plainly been practicing."). Turn it off with `/chronicle narrate off`.
-- **The voice is matched to your character.** Out of the voices installed on your computer, Chronicle picks
-  one of the same sex as your character and in the same language as your game client. Among English
-  voices it leans towards British ones, because olde English sounds best that way. A female Gnome gets
-  Hazel, a male Orc gets George (on a typical Windows install with those voices). `/chronicle voices`
-  shows what it picked and why, `/chronicle voice <name>` picks one yourself, and `/chronicle voice game`
-  uses the voice from the game's Text to Speech options instead.
-- **Better-sounding voices.** Chronicle prefers the newer, natural-sounding voices when you have them:
-  - **Windows:** install the free [NaturalVoiceSAPIAdapter](https://github.com/gexgd0419/NaturalVoiceSAPIAdapter),
-    which makes Windows' "Natural" voices available to games. Restart WoW afterwards.
-  - **Mac:** System Settings → Accessibility → Spoken Content → System voice → Manage Voices, and
-    download a **Premium** or **Enhanced** English voice (e.g. Daniel, Serena, Jamie). Restart WoW afterwards.
-- Speed and volume come from the game's **Text to Speech** options, if your client has them.
-  `/chronicle voice slow|normal|fast` sets Chronicle's own speed.
-- **Plays nicely with [Spoken](https://github.com/rusty-key/spoken-wow).** If you have the Spoken addon
-  (voiced quests, zones and books), Chronicle never talks over it. It waits while Spoken plays a line.
-  If Spoken starts while Chronicle is mid-paragraph, Chronicle stops and says that paragraph again once
-  Spoken is quiet.
-- **No sound?** Your computer needs a speech voice installed. On Windows, see Settings > Time & language >
-  Speech, then restart the game. If the client has no text-to-speech at all, the **Read aloud** button
-  is simply hidden.
 
 ## Saving your book to your computer
 
@@ -209,7 +170,7 @@ All the jokes live in `Flavor.lua` and the history in `Lore.lua`, so it's easy t
 
 Every character keeps their own journal (and their own epithet), saved per character and realm. The title
 page lists the others on your **bookshelf**, set between two ruled lines with each name underlined. Click a
-name (or type `/chronicle book <name>`) to open that journal, read aloud in a voice that suits that character. `/chronicle book me` (or just `/chronicle`) goes back to your own.
+name (or type `/chronicle book <name>`) to open that journal. `/chronicle book me` (or just `/chronicle`) goes back to your own.
 
 ### Chapters
 
@@ -237,7 +198,6 @@ Chronicle/
   Narrator.lua    sentence and chapter-title templates, and the running memory
   Events.lua      game event capture
   UI.lua          the book frame and the export window
-  Speech.lua      reading aloud (text-to-speech)
   Media/
     BookSpread.tga  the aged two-page book texture, with its soft shadow
     BookPage.tga    a single loose page, for the export window
