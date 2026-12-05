@@ -211,10 +211,12 @@ def draw(spread):
         parch = blend(parch, (140, 105, 65), along * np.exp(-(dl / s(1.4)) ** 2) * strength)
         parch = blend(parch, (245, 232, 200), along * np.exp(-((dl - s(2.5)) / s(1.8)) ** 2) * strength * 0.6)
 
-    if spread:
+    # Fold creases. Off by default; set CREASES = True to bring them back.
+    CREASES = False
+    if CREASES and spread:
         crease(s(40), s(150), s(380), s(120), 0.35)
         crease(s(410), s(470), s(760), s(505), 0.25)
-    else:
+    elif CREASES:
         crease(s(30), s(330), s(490), s(300), 0.25)
 
     if spread:
