@@ -120,7 +120,7 @@ local function BuildBlocks()
 
     local c = UI.ViewedChar()
     local chapters = (c and c.chapters) or {}
-    local name = (c and c.name) or "a Hero"
+    local name = Chronicle.FullName(c) or "a Hero"
 
     -- Title page
     local epithet = Narrator.Epithet()
@@ -761,7 +761,7 @@ local function OtherBooks()
 end
 
 local function BookLabel(c)
-    local label = c.name or "?"
+    local label = Chronicle.FullName(c) or "?"
     if Chronicle.char and Chronicle.KnowsRealm(c) and c.realm ~= Chronicle.char.realm then label = label .. " of " .. c.realm end
     if c.class then label = label .. " (" .. c.class .. ")" end
     return label

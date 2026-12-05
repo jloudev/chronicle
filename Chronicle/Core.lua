@@ -103,18 +103,39 @@ end
 
 local UNKNOWN_REALM = "Unknown Realm"
 
--- The realm's name, from whichever of the game's realm functions answers.
+local function Squash(s) return s and s:gsub("[%s%-']", ""):lower() end
+
+-- The realm's name, if the game will say.
 local function RealmName()
-    local realm = Chronicle.CleanString(Chronicle.SafeCall(GetRealmName))
-        or Chronicle.CleanString(select(2, Chronicle.SafeCall(UnitFullName, "player")))
+    return Chronicle.CleanString(Chronicle.SafeCall(GetRealmName))
         or Chronicle.CleanString(Chronicle.SafeCall(GetNormalizedRealmName))
-    return realm
+end
+
+-- WoW: Forever gives characters a last name, and hands it back where other
+-- clients put the realm (the second value of UnitName / UnitFullName).
+-- Elsewhere that value is the realm itself, so it only counts as a last name
+-- when it isn't the realm.
+local function Surname()
+    local second = Chronicle.CleanString(select(2, Chronicle.SafeCall(UnitFullName, "player")))
+        or Chronicle.CleanString(select(2, Chronicle.SafeCall(UnitName, "player")))
+    if not second then return end
+    local realm = Squash(Chronicle.CleanString(Chronicle.SafeCall(GetRealmName)))
+    local normalized = Squash(Chronicle.CleanString(Chronicle.SafeCall(GetNormalizedRealmName)))
+    if Squash(second) == realm or Squash(second) == normalized then return end
+    return second
 end
 
 local function GetCharKey()
     local name = Chronicle.CleanString(Chronicle.SafeCall(UnitName, "player")) or "Unknown"
     local realm = RealmName() or UNKNOWN_REALM
     return name .. "-" .. realm, name, realm
+end
+
+-- "Thedragon Warrior" where there's a last name, else just "Thedragon".
+function Chronicle.FullName(c)
+    if not c then return end
+    if c.surname and c.name then return c.name .. " " .. c.surname end
+    return c.name
 end
 
 function Chronicle.KnowsRealm(c)
@@ -155,11 +176,7 @@ local function MergeJournal(into, from)
     end
 end
 
--- Once the realm is known, move any journal this character kept under
--- "Unknown Realm" into the proper one, so there is only ever one book.
-local function AdoptUnknownRealm(c, key)
-    if not Chronicle.KnowsRealm(c) then return end
-    local oldKey = (c.name or "Unknown") .. "-" .. UNKNOWN_REALM
+local function Adopt(c, key, oldKey)
     local old = ChronicleDB.chars[oldKey]
     if not old or old == c or oldKey == key then return end
     MergeJournal(c, old)
@@ -170,6 +187,15 @@ local function AdoptUnknownRealm(c, key)
         end
         ChronicleDB.exports[oldKey] = nil
     end
+end
+
+-- Fold in any journal this character kept under the wrong name, so there is
+-- only ever one book: one filed under its last name as if that were the
+-- realm, and (once the realm is known) one filed under "Unknown Realm".
+local function AdoptUnknownRealm(c, key)
+    local name = c.name or "Unknown"
+    if c.surname then Adopt(c, key, name .. "-" .. c.surname) end
+    if Chronicle.KnowsRealm(c) then Adopt(c, key, name .. "-" .. UNKNOWN_REALM) end
 end
 
 -- If the realm wasn't known at login, try again at each loading screen.
@@ -207,6 +233,7 @@ local function InitChar()
         ChronicleDB.chars[key] = c
     end
     c.name, c.realm = name, realm
+    c.surname = Surname() or c.surname
     c.class = Chronicle.CleanString(Chronicle.SafeCall(UnitClass, "player")) or c.class
     c.race = Chronicle.CleanString(Chronicle.SafeCall(UnitRace, "player")) or c.race
     -- Locale-independent tokens ("MAGE", "Scourge") for class and race flavor.
