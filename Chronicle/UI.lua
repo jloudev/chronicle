@@ -571,17 +571,6 @@ local function CreateBook()
     f.latest:SetPoint("RIGHT", f.next, "LEFT", -10, 0)
     f.latest:SetScript("OnClick", function() GoToLatest(); Render() end)
 
-    f.read = CreateTextButton(f, "Read aloud")
-    f.read:SetPoint("LEFT", f.contents, "RIGHT", 10, 0)
-    f.read:SetScript("OnClick", function()
-        if ns.Speech.IsReading() then
-            ns.Speech.Stop()
-        else
-            ns.Speech.Read(UI.GetReadQueue(spread))
-        end
-    end)
-    if not ns.Speech.IsAvailable() then f.read:Hide() end
-
     f.export = CreateTextButton(f, "Export")
     f.export:SetPoint("RIGHT", f.latest, "LEFT", -10, 0)
     f.export:SetScript("OnClick", function() UI.OpenExport() end)
@@ -606,7 +595,6 @@ local function CreateBook()
         end
     end)
     f:SetScript("OnHide", function()
-        if ns.Speech and ns.Speech.IsReading() then ns.Speech.Stop() end
         if PlaySound and SOUNDKIT and SOUNDKIT.IG_SPELLBOOK_CLOSE then
             pcall(PlaySound, SOUNDKIT.IG_SPELLBOOK_CLOSE)
         end
@@ -791,7 +779,7 @@ function UI.ShelfLine()
     local hint = IsOwnBook() and "Click a name to read that journal."
         or "/chronicle book me to return to thine own."
 
-    -- The same sentence as plain text (for export and reading aloud) and as
+    -- The same sentence as plain text (for export) and as
     -- parts, so the page can underline the names and make them clickable.
     local parts = { { text = "Also upon this shelf: the journals of" } }
     local plain = {}
@@ -838,7 +826,6 @@ function UI.OpenBook(name)
         Chronicle.Print("No journal for \"" .. name .. "\" is upon the shelf. Type /chronicle book to see them all.")
         return
     end
-    if ns.Speech and ns.Speech.IsReading() then ns.Speech.Stop() end
     viewKey = (found ~= Chronicle.charKey) and found or nil
     UI.Open(true, true)
 end
@@ -864,41 +851,6 @@ function UI.Toggle()
     else
         UI.Open(false)
     end
-end
-
--- The text of the book from a given spread to the end, paragraph by
--- paragraph, tagged with the spread each one is on (for reading aloud).
-local SKIP_ALOUD = { contents = true, heading = true, spacer = true, rule = true }
-
-function UI.GetReadQueue(fromSpread)
-    if not book then UI.Open(false) end
-    local items = {}
-    for p = (fromSpread or 1) * 2 - 1, #pages do
-        for _, line in ipairs(pages[p]) do
-            if not SKIP_ALOUD[line.style] then
-                items[#items + 1] = { text = line.text, spread = math.ceil(p / 2) }
-            end
-        end
-    end
-    return items
-end
-
--- Turn to a spread (used while reading aloud so the book follows along).
-function UI.ShowSpread(n)
-    if not book or not book:IsShown() or n == spread then return end
-    spread = n
-    Render()
-end
-
-function UI.SetReading(isReading)
-    if not book then return end
-    book.read.label:SetText(isReading and "Hush" or "Read aloud")
-end
-
--- Read from wherever the book is open (or today's chapter if it's closed).
-function UI.ReadAloud()
-    if not book or not book:IsShown() then UI.Open(true) end
-    return ns.Speech.Read(UI.GetReadQueue(spread))
 end
 
 -- Called by Core whenever a new entry is written.
