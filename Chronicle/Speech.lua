@@ -143,6 +143,12 @@ local function Score(voice, wantSex, lang, region)
         score = score - 3
     end
 
+    -- Neural voices (Windows "Natural"/"Online" ones, e.g. via the
+    -- NaturalVoiceSAPIAdapter) sound far less robotic than the old ones.
+    if lower:find("natural") or lower:find("neural") or lower:find("online") then
+        score = score + 8
+    end
+
     if lang == "en" then
         local british = lower:find("united kingdom") or lower:find("great britain")
             or lower:find("british") or lower:find("en%-gb")
