@@ -6,7 +6,7 @@ Chronicle: Adventure Diary
 
 ## Summary (one line, shown in search results)
 
-An automatic adventure diary. Every play session becomes a chapter in an aged leather book, written in your character's own (lightly ridiculous) olde English.
+An automatic adventure diary. Every play session becomes a chapter in an aged leather book, written in your character's own voice, in olde English.
 
 Shorter, if needed:
 
