@@ -1,5 +1,7 @@
 # Chronicle
 
+![Chronicle: an automatic adventure diary for WoW: Forever](listing/banner.jpg)
+
 *An automatic adventure diary for World of Warcraft: Forever.*
 
 Chronicle quietly notes the memorable moments of your journey and writes them up as a storybook,
