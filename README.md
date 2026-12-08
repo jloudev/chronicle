@@ -1,6 +1,12 @@
 # Chronicle
 
-![Chronicle: an automatic adventure diary for WoW: Forever](listing/banner.jpg)
+<a href="https://www.curseforge.com/wow/addons/chronicle-adventure-diary"><img src="listing/banner.jpg" alt="Chronicle: an automatic adventure diary for WoW: Forever"></a>
+
+<p align="center">
+  <a href="https://www.curseforge.com/wow/addons/chronicle-adventure-diary"><img alt="Download on CurseForge" src="https://img.shields.io/badge/Download_on-CurseForge-F16436?style=for-the-badge&logo=curseforge&logoColor=white"></a>
+  <img alt="WoW: Forever 1.60.1" src="https://img.shields.io/badge/WoW:_Forever-1.60.1-C99A4F?style=for-the-badge">
+  <img alt="MIT license" src="https://img.shields.io/badge/License-MIT-6B4724?style=for-the-badge">
+</p>
 
 *An automatic adventure diary for World of Warcraft: Forever.*
 
@@ -18,7 +24,15 @@ leather-bound journal, written in your character's own voice in (lightly comic) 
 
 ## Install
 
-1. Download or clone this repository.
+### With CurseForge (easiest)
+
+Chronicle is on CurseForge as **[Chronicle: Adventure Diary](https://www.curseforge.com/wow/addons/chronicle-adventure-diary)**. In the CurseForge app, choose
+your **WoW: Forever** install, search for *Chronicle: Adventure Diary* and click **Install**. The app
+keeps it up to date for you.
+
+### By hand
+
+1. Download the latest file from [CurseForge](https://www.curseforge.com/wow/addons/chronicle-adventure-diary/files), or download or clone this repository.
 2. Copy the **`Chronicle`** folder (the one containing `Chronicle.toc`) into your AddOns folder.
    For Forever this is the AddOns folder of the Forever client install, e.g.
    `World of Warcraft/_forever_/Interface/AddOns/`. The exact client folder name may differ on your
